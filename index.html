@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mudasir DSM – Personal Finance Manager (PKR)</title>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom smooth animations, scrollbars, and subtle glass depth */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fadeIn {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    .glass-card-dark {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-card-light {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    .kpi-hover {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .kpi-hover:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors duration-300">
+  <!-- Ambient Background Glows -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div id="glow-top" class="absolute -top-32 -left-32 w-96 h-96 rounded-full blur-3xl bg-emerald-500/10"></div>
+    <div id="glow-right" class="absolute top-1/3 -right-32 w-96 h-96 rounded-full blur-3xl bg-indigo-500/10"></div>
+  </div>
+
+  <!-- Loading Screen while IndexedDB Hydrates -->
+  <div id="loading-screen" class="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col items-center justify-center gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/25" style="background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #4f46e5 100%);">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+          <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" fill="rgba(15,23,42,0.18)" />
+          <text x="32" y="39" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="20">DSM</text>
+          <circle cx="32" cy="12" r="2.5" fill="#34D399" />
+        </svg>
+      </div>
+      <div>
+        <div class="text-xl font-extrabold bg-gradient-to-r from-emerald-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">Mudasir DSM</div>
+        <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Personal Finance</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 text-xs sm:text-sm text-emerald-400 font-medium">
+      <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </svg>
+      <span>Connecting to MudasirDSM_VanillaDB (IndexedDB)...</span>
+    </div>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row relative z-10">
+    <!-- DESKTOP SIDEBAR -->
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 z-30 border-r bg-slate-900/90 border-slate-800 backdrop-blur-xl transition-colors">
+      <div class="p-6 border-b border-slate-700/20 flex items-center gap-3 select-none">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/25 flex-shrink-0" style="background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #4f46e5 100%);">
+          <svg width="31" height="31" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" fill="rgba(15,23,42,0.18)" />
+            <text x="32" y="39" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="20">DSM</text>
+            <circle cx="32" cy="12" r="2.5" fill="#34D399" />
+          </svg>
+        </div>
+        <div class="flex flex-col leading-none">
+          <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">Mudasir DSM</span>
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-0.5">Personal Finance</span>
+        </div>
+      </div>
+
+      <!-- IndexedDB Status Pill -->
+      <div class="px-4 pt-4">
+        <button onclick="switchTab('settings')" class="w-full p-3 rounded-xl border text-left transition-all bg-emerald-950/30 border-emerald-500/25 hover:border-emerald-500/50">
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-500">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>IndexedDB Active</span>
+            </span>
+            <span id="sidebar-total-records" class="text-[10px] font-semibold text-slate-400">0 records</span>
+          </div>
+          <p id="sidebar-persist-label" class="text-[10px] text-slate-400 mt-1 truncate">Auto-Backup Mirror On</p>
+        </button>
+      </div>
+
+      <!-- Desktop Navigation Buttons -->
+      <nav class="flex-1 px-4 py-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all"></button>
+        <button data-tab="expenses" onclick="switchTab('expenses')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all"></button>
+        <button data-tab="khata" onclick="switchTab('khata')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all"></button>
+        <button data-tab="savings" onclick="switchTab('savings')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all"></button>
+        <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all"></button>
+        <button data-tab="settings" onclick="switchTab('settings')" class="nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all"></button>
+      </nav>
+
+      <!-- Theme Toggle Footer -->
+      <div class="p-4 border-t border-slate-700/20">
+        <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold border transition-all bg-slate-800/70 border-slate-700 text-slate-200 hover:bg-slate-800" id="desktop-theme-btn">
+          <span class="flex items-center gap-2.5" id="desktop-theme-label"></span>
+          <span id="desktop-theme-badge" class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 font-bold">DARK</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MOBILE HEADER -->
+    <header id="mobile-header" class="lg:hidden sticky top-0 z-30 px-4 py-3 border-b flex items-center justify-between backdrop-blur-xl bg-slate-950/85 border-slate-800">
+      <div class="flex items-center gap-2.5 select-none">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/25" style="background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #4f46e5 100%);">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" fill="rgba(15,23,42,0.18)" />
+            <text x="32" y="39" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="20">DSM</text>
+          </svg>
+        </div>
+        <span class="text-base font-extrabold bg-gradient-to-r from-emerald-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">Mudasir DSM</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openExpenseModal()" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/25 active:scale-95 transition-transform" title="Quick Add Expense">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button onclick="toggleTheme()" id="mobile-theme-btn" class="p-2.5 rounded-xl border bg-slate-900 border-slate-800 text-amber-400" aria-label="Toggle Theme"></button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 lg:pl-72 pb-24 lg:pb-10 relative z-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8" id="main-content"></div>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav id="mobile-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t px-1 py-1.5 flex items-center justify-around backdrop-blur-xl bg-slate-950/90 border-slate-800"></nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS & OVERLAYS                                                     -->
+  <!-- ===================================================================== -->
+
+  <!-- Expense Modal -->
+  <div id="expense-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div id="expense-modal-card" class="w-full max-w-md rounded-2xl p-6 border shadow-2xl bg-slate-900 border-slate-800 text-white">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="expense-modal-title" class="text-lg font-extrabold">Add Daily Expense</h3>
+        <button onclick="closeExpenseModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-200">✕</button>
+      </div>
+      <form id="expense-form" onsubmit="handleExpenseSubmit(event)" class="space-y-4">
+        <input type="hidden" id="exp-edit-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Expense Title *</label>
+          <input id="exp-title" type="text" required placeholder="e.g. Lunch, Laundry, Petrol, Tea" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Amount (PKR) *</label>
+            <input id="exp-amount" type="number" required min="1" step="any" placeholder="500" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Date *</label>
+            <input id="exp-date" type="date" required class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Category *</label>
+          <select id="exp-category" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Notes (Optional)</label>
+          <textarea id="exp-notes" rows="2" placeholder="Optional details..." class="app-input w-full px-3.5 py-2 rounded-xl border text-sm outline-none"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeExpenseModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:bg-slate-500/10">Cancel</button>
+          <button type="submit" id="expense-submit-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-600/25">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Khata Loan Modal -->
+  <div id="loan-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div id="loan-modal-card" class="w-full max-w-md rounded-2xl p-6 border shadow-2xl bg-slate-900 border-slate-800 text-white">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="loan-modal-title" class="text-lg font-extrabold">Record Money Given (Loan)</h3>
+        <button onclick="closeLoanModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-200">✕</button>
+      </div>
+      <form id="loan-form" onsubmit="handleLoanSubmit(event)" class="space-y-4">
+        <input type="hidden" id="loan-edit-id" />
+        <input type="hidden" id="loan-type" value="given" />
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-500/10">
+          <button type="button" id="loan-type-given-btn" onclick="setLoanFormType('given')" class="py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow">Money Given (Lena)</button>
+          <button type="button" id="loan-type-taken-btn" onclick="setLoanFormType('taken')" class="py-2 rounded-lg text-xs font-bold text-slate-400">Money Borrowed (Dena)</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Person's Name *</label>
+          <input id="loan-person" type="text" required placeholder="e.g. Usman Tariq" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Amount (PKR) *</label>
+            <input id="loan-amount" type="number" required min="1" step="any" placeholder="5000" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Date *</label>
+            <input id="loan-date" type="date" required class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Purpose / Description</label>
+          <input id="loan-purpose" type="text" placeholder="e.g. Emergency repair, cash support" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeLoanModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25">Save Khata Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Khata Repayment Modal -->
+  <div id="repayment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div id="repayment-modal-card" class="w-full max-w-md rounded-2xl p-6 border shadow-2xl bg-slate-900 border-slate-800 text-white">
+      <div class="flex items-center justify-between mb-2">
+        <h3 id="repayment-modal-title" class="text-lg font-extrabold">Record Repayment</h3>
+        <button onclick="closeRepaymentModal()" class="p-1.5 rounded-lg text-slate-400">✕</button>
+      </div>
+      <p id="repayment-modal-subtitle" class="text-xs text-slate-400 mb-4"></p>
+      <form onsubmit="handleRepaymentSubmit(event)" class="space-y-4">
+        <input type="hidden" id="rep-loan-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Amount (PKR) *</label>
+            <input id="rep-amount" type="number" required min="1" step="any" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Date *</label>
+            <input id="rep-date" type="date" required class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Note (Optional)</label>
+          <input id="rep-note" type="text" placeholder="e.g. JazzCash, Cash return" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeRepaymentModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">Confirm Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Savings Goal Modal -->
+  <div id="goal-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div id="goal-modal-card" class="w-full max-w-md rounded-2xl p-6 border shadow-2xl bg-slate-900 border-slate-800 text-white">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="goal-modal-title" class="text-lg font-extrabold">New Personal Savings Goal</h3>
+        <button onclick="closeGoalModal()" class="p-1.5 rounded-lg text-slate-400">✕</button>
+      </div>
+      <form onsubmit="handleGoalSubmit(event)" class="space-y-4">
+        <input type="hidden" id="goal-edit-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Goal Name *</label>
+          <input id="goal-name" type="text" required placeholder="e.g. Buy a Laptop, Emergency Fund" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Target Amount (PKR) *</label>
+          <input id="goal-target" type="number" required min="1" step="any" placeholder="100000" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeGoalModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Savings Deposit Modal -->
+  <div id="deposit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div id="deposit-modal-card" class="w-full max-w-md rounded-2xl p-6 border shadow-2xl bg-slate-900 border-slate-800 text-white">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-extrabold">Add Money to Savings</h3>
+        <button onclick="closeDepositModal()" class="p-1.5 rounded-lg text-slate-400">✕</button>
+      </div>
+      <p id="deposit-modal-subtitle" class="text-xs text-slate-400 mb-4"></p>
+      <form onsubmit="handleDepositSubmit(event)" class="space-y-4">
+        <input type="hidden" id="dep-goal-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Amount (PKR) *</label>
+            <input id="dep-amount" type="number" required min="1" step="any" placeholder="5000" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Deposit Date *</label>
+            <input id="dep-date" type="date" required class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Note (Optional)</label>
+          <input id="dep-note" type="text" placeholder="e.g. Monthly salary saving" class="app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeDepositModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-400">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold">Deposit Savings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JSON Import Mode Modal -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div id="import-modal-card" class="w-full max-w-md rounded-2xl p-6 border shadow-2xl bg-slate-900 border-slate-800 text-white">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold">Restore JSON Backup</h3>
+        <button onclick="closeImportModal()" class="p-1.5 rounded-lg text-slate-400">✕</button>
+      </div>
+      <p id="import-file-label" class="text-xs text-slate-400 mb-4"></p>
+      <div id="import-counts-box" class="grid grid-cols-3 gap-2 p-3 rounded-xl bg-slate-500/10 border border-slate-500/20 text-center text-xs mb-5"></div>
+      <div class="space-y-2.5">
+        <button onclick="executeJSONRestore('merge')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/20">Merge with Existing IndexedDB Records (Recommended)</button>
+        <button onclick="executeJSONRestore('replace')" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Replace All Existing Records with Backup</button>
+        <button onclick="closeImportModal()" class="w-full py-2 px-4 rounded-xl text-xs font-semibold text-slate-400">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+    <div id="confirm-modal-card" class="w-full max-w-md rounded-2xl p-6 border shadow-2xl bg-slate-900 border-slate-800 text-white">
+      <div class="flex items-center gap-3 text-rose-500 mb-3">
+        <div class="p-2.5 rounded-xl bg-rose-500/15 font-extrabold text-lg">!</div>
+        <h3 id="confirm-title" class="text-lg font-bold">Confirm Action</h3>
+      </div>
+      <p id="confirm-message" class="text-sm leading-relaxed mb-6 text-slate-300"></p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+        <button id="confirm-action-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VANILLA JAVASCRIPT APPLICATION & INDEXEDDB ENGINE                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // ====================================================================
+    // 1. CONSTANTS & FORMATTING HELPERS (PKR & DD/MM/YYYY)
+    // ====================================================================
+    const DB_NAME = 'MudasirDSM_VanillaDB';
+    const DB_VERSION = 1;
+    const EMERGENCY_MIRROR_KEY = 'mudasir_dsm_vanilla_mirror';
+
+    const DEFAULT_CATEGORIES = [
+      { name: 'Food & Dining', color: '#10b981' },
+      { name: 'Tea & Snacks', color: '#f59e0b' },
+      { name: 'Transport & Fuel', color: '#3b82f6' },
+      { name: 'Groceries', color: '#8b5cf6' },
+      { name: 'Laundry & Grooming', color: '#ec4899' },
+      { name: 'Bills & Utilities', color: '#ef4444' },
+      { name: 'Mobile & Internet', color: '#06b6d4' },
+      { name: 'Shopping', color: '#f97316' },
+      { name: 'Health & Medical', color: '#14b8a6' },
+      { name: 'Other', color: '#64748b' }
+    ];
+
+    const QUICK_EXPENSE_PRESETS = [
+      { title: 'Chai & Snacks', amount: 150, category: 'Tea & Snacks' },
+      { title: 'Lunch / Meal', amount: 450, category: 'Food & Dining' },
+      { title: 'Bike Fuel', amount: 1000, category: 'Transport & Fuel' },
+      { title: 'Laundry', amount: 500, category: 'Laundry & Grooming' }
+    ];
+
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home' },
+      { id: 'expenses', label: 'Daily Expenses', shortLabel: 'Kharcha' },
+      { id: 'khata', label: 'My Khata', shortLabel: 'Khata' },
+      { id: 'savings', label: 'My Savings', shortLabel: 'Savings' },
+      { id: 'reports', label: 'Reports & Analytics', shortLabel: 'Reports' },
+      { id: 'settings', label: 'Data Vault & Settings', shortLabel: 'Vault' }
+    ];
+
+    function formatPKR(amount) {
+      const num = Number(amount) || 0;
+      return `Rs. ${num.toLocaleString('en-PK', { maximumFractionDigits: 0 })}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateDDMMYYYY(isoStr) {
+      if (!isoStr) return '';
+      const parts = String(isoStr).split('T')[0].split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatDateTimeDDMMYYYY(timestamp) {
+      if (!timestamp) return 'Never';
+      const d = new Date(timestamp);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const sec = String(d.getSeconds()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy} ${hh}:${min}:${sec}`;
+    }
+
+    function getCurrentWeekRange() {
+      const now = new Date();
+      const dayOfWeek = now.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + diffToMonday);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      const toISO = (d) =>
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return { start: toISO(monday), end: toISO(sunday) };
+    }
+
+    function generateId() {
+      return `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getNavIconSVG(id, active) {
+      const cls = `w-5 h-5 flex-shrink-0 ${active ? 'text-white' : ''}`;
+      switch (id) {
+        case 'dashboard':
+          return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>`;
+        case 'expenses':
+          return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 2 1.5V2l-2 1.5-3-1.5-3 1.5-3-1.5-3 1.5L4 2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>`;
+        case 'khata':
+          return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>`;
+        case 'savings':
+          return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><circle cx="13" cy="10" r="1"/></svg>`;
+        case 'reports':
+          return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>`;
+        default:
+          return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>`;
+      }
+    }
+
+    // ====================================================================
+    // 2. INDEXEDDB PERSISTENCE ENGINE
+    // ====================================================================
+    class VanillaIDBEngine {
+      constructor(dbName, version) {
+        this.dbName = dbName;
+        this.version = version;
+        this.db = null;
+        this.isPersistent = false;
+      }
+
+      async requestDurableStorage() {
+        try {
+          if (navigator.storage && navigator.storage.persist) {
+            const already = await navigator.storage.persisted();
+            if (already) {
+              this.isPersistent = true;
+              return true;
+            }
+            const granted = await navigator.storage.persist();
+            this.isPersistent = granted;
+            return granted;
+          }
+        } catch (err) {
+          console.warn('Storage persist check warning:', err);
+        }
+        return false;
+      }
+
+      async connect() {
+        if (this.db) return this.db;
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.dbName, this.version);
+
+          req.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains('expenses')) {
+              const expStore = db.createObjectStore('expenses', { keyPath: 'id' });
+              expStore.createIndex('date', 'date', { unique: false });
+              expStore.createIndex('category', 'category', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('loans')) {
+              const loanStore = db.createObjectStore('loans', { keyPath: 'id' });
+              loanStore.createIndex('personName', 'personName', { unique: false });
+              loanStore.createIndex('type', 'type', { unique: false });
+            }
+            if (!db.objectStoreNames.contains('savings')) {
+              db.createObjectStore('savings', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('settings')) {
+              db.createObjectStore('settings', { keyPath: 'key' });
+            }
+            if (!db.objectStoreNames.contains('auto_backups')) {
+              const bakStore = db.createObjectStore('auto_backups', { keyPath: 'id' });
+              bakStore.createIndex('timestamp', 'timestamp', { unique: false });
+            }
+          };
+
+          req.onsuccess = (event) => {
+            this.db = event.target.result;
+            this.db.onversionchange = () => {
+              this.db.close();
+              this.db = null;
+            };
+            resolve(this.db);
+          };
+
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async getAll(storeName) {
+        const db = await this.connect();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const req = store.getAll();
+          let rows = [];
+          req.onsuccess = () => { rows = req.result || []; };
+          tx.oncomplete = () => resolve(rows);
+          tx.onerror = () => reject(tx.error || req.error);
+          tx.onabort = () => reject(tx.error || new Error('Read transaction aborted'));
+        });
+      }
+
+      async put(storeName, item) {
+        const db = await this.connect();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          store.put(item);
+          tx.oncomplete = () => resolve(item);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('Write transaction aborted'));
+        });
+      }
+
+      async bulkPut(storeName, items, clearFirst = false) {
+        const db = await this.connect();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          if (clearFirst) store.clear();
+          for (const item of items) store.put(item);
+          tx.oncomplete = () => resolve(items.length);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('Bulk write aborted'));
+        });
+      }
+
+      async delete(storeName, id) {
+        const db = await this.connect();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          store.delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('Delete aborted'));
+        });
+      }
+
+      async clearStore(storeName) {
+        const db = await this.connect();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          store.clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('Clear aborted'));
+        });
+      }
+    }
+
+    const dbEngine = new VanillaIDBEngine(DB_NAME, DB_VERSION);
+
+    // ====================================================================
+    // 3. APPLICATION STATE
+    // ====================================================================
+    const state = {
+      activeTab: 'dashboard',
+      darkMode: true,
+      expenses: [],
+      loans: [],
+      savings: [],
+      monthlyBudget: 50000,
+      customCategories: [...DEFAULT_CATEGORIES],
+      autoBackups: [],
+      dbStatus: {
+        connected: false,
+        persistentStorage: false,
+        lastVerifiedAt: null,
+        lastWriteAt: null
+      },
+      // Expense filters
+      expenseSearch: '',
+      expenseFilterCategory: 'ALL',
+      expenseFilterMonth: getTodayISO().slice(0, 7),
+      expenseFilterDate: '',
+      expenseViewMode: 'list',
+      calendarMonth: { year: new Date().getFullYear(), month: new Date().getMonth() },
+      // Khata state
+      khataSubTab: 'given',
+      khataSearch: '',
+      khataStatusFilter: 'ALL',
+      expandedPerson: null,
+      // Savings state
+      expandedGoalId: null,
+      // Reports state
+      reportYear: new Date().getFullYear(),
+      reportMonth: new Date().getMonth(),
+      // Pending import payload
+      pendingImport: null,
+      // Pending confirm callback
+      pendingConfirmCallback: null
+    };
+
+    // ====================================================================
+    // 4. TOAST & CONFIRMATION DIALOG HELPERS
+    // ====================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const isErr = type === 'error';
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-semibold animate-fadeIn ${
+        isErr ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-900 text-white border-emerald-500/50'
+      }`;
+      toast.innerHTML = `
+        <span class="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${isErr ? 'bg-white/20' : 'bg-emerald-500/20 text-emerald-400'}">${isErr ? '!' : '✓'}</span>
+        <span>${escapeHTML(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3300);
+    }
+
+    function openConfirmModal(title, message, confirmText, onConfirm) {
+      state.pendingConfirmCallback = onConfirm;
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const btn = document.getElementById('confirm-action-btn');
+      btn.textContent = confirmText || 'Delete';
+      btn.onclick = async () => {
+        if (typeof state.pendingConfirmCallback === 'function') {
+          await state.pendingConfirmCallback();
+        }
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      state.pendingConfirmCallback = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // ====================================================================
+    // 5. AUTOMATIC SNAPSHOT & THEME MANAGEMENT
+    // ====================================================================
+    async function recordAutoSnapshot(reasonLabel) {
+      try {
+        const now = Date.now();
+        const snapshot = {
+          id: `snap_${now}_${Math.random().toString(36).substring(2, 6)}`,
+          timestamp: now,
+          reason: reasonLabel,
+          counts: {
+            expenses: state.expenses.length,
+            loans: state.loans.length,
+            savings: state.savings.length
+          },
+          data: {
+            expenses: state.expenses,
+            loans: state.loans,
+            savings: state.savings,
+            settings: {
+              monthlyBudget: state.monthlyBudget,
+              customCategories: state.customCategories
+            }
+          }
+        };
+
+        await dbEngine.put('auto_backups', snapshot);
+        const allSnaps = await dbEngine.getAll('auto_backups');
+        const sorted = allSnaps.sort((a, b) => b.timestamp - a.timestamp);
+        if (sorted.length > 10) {
+          for (const old of sorted.slice(10)) {
+            await dbEngine.delete('auto_backups', old.id);
+          }
+        }
+        state.autoBackups = sorted.slice(0, 10);
+        state.dbStatus.lastWriteAt = now;
+
+        try {
+          localStorage.setItem(
+            EMERGENCY_MIRROR_KEY,
+            JSON.stringify({ updatedAt: now, appName: 'Mudasir DSM', data: snapshot.data })
+          );
+        } catch (_) {}
+
+        updateSidebarMeta();
+      } catch (err) {
+        console.error('Snapshot error:', err);
+      }
+    }
+
+    function applyThemeClasses() {
+      const html = document.documentElement;
+      const body = document.body;
+      const sidebar = document.getElementById('desktop-sidebar');
+      const mobileHeader = document.getElementById('mobile-header');
+      const mobileNav = document.getElementById('mobile-nav');
+      const desktopThemeBtn = document.getElementById('desktop-theme-btn');
+      const desktopThemeLabel = document.getElementById('desktop-theme-label');
+      const desktopThemeBadge = document.getElementById('desktop-theme-badge');
+      const mobileThemeBtn = document.getElementById('mobile-theme-btn');
+
+      if (state.darkMode) {
+        html.classList.add('dark');
+        body.className = 'bg-slate-950 text-slate-100 min-h-screen transition-colors duration-300';
+        sidebar.className = 'hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 z-30 border-r bg-slate-900/90 border-slate-800 backdrop-blur-xl transition-colors';
+        mobileHeader.className = 'lg:hidden sticky top-0 z-30 px-4 py-3 border-b flex items-center justify-between backdrop-blur-xl bg-slate-950/85 border-slate-800';
+        mobileNav.className = 'lg:hidden fixed bottom-0 inset-x-0 z-30 border-t px-1 py-1.5 flex items-center justify-around backdrop-blur-xl bg-slate-950/90 border-slate-800';
+        desktopThemeBtn.className = 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold border transition-all bg-slate-800/70 border-slate-700 text-slate-200 hover:bg-slate-800';
+        desktopThemeLabel.innerHTML = `<span class="text-amber-400">☀</span><span>Light Mode</span>`;
+        desktopThemeBadge.textContent = 'DARK';
+        mobileThemeBtn.className = 'p-2.5 rounded-xl border bg-slate-900 border-slate-800 text-amber-400';
+        mobileThemeBtn.innerHTML = '☀';
+      } else {
+        html.classList.remove('dark');
+        body.className = 'bg-slate-50 text-slate-900 min-h-screen transition-colors duration-300';
+        sidebar.className = 'hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 z-30 border-r bg-white border-slate-200 transition-colors';
+        mobileHeader.className = 'lg:hidden sticky top-0 z-30 px-4 py-3 border-b flex items-center justify-between backdrop-blur-xl bg-white/90 border-slate-200';
+        mobileNav.className = 'lg:hidden fixed bottom-0 inset-x-0 z-30 border-t px-1 py-1.5 flex items-center justify-around backdrop-blur-xl bg-white/95 border-slate-200';
+        desktopThemeBtn.className = 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold border transition-all bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200';
+        desktopThemeLabel.innerHTML = `<span class="text-indigo-600">🌙</span><span>Dark Mode</span>`;
+        desktopThemeBadge.textContent = 'LIGHT';
+        mobileThemeBtn.className = 'p-2.5 rounded-xl border bg-slate-100 border-slate-200 text-indigo-600';
+        mobileThemeBtn.innerHTML = '🌙';
+      }
+
+      // Update modal cards & inputs
+      const modalCardIds = [
+        'expense-modal-card', 'loan-modal-card', 'repayment-modal-card',
+        'goal-modal-card', 'deposit-modal-card', 'import-modal-card', 'confirm-modal-card'
+      ];
+      modalCardIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = state.darkMode
+          ? 'w-full max-w-md rounded-2xl p-6 border shadow-2xl bg-slate-900 border-slate-800 text-white'
+          : 'w-full max-w-md rounded-2xl p-6 border shadow-2xl bg-white border-slate-200 text-slate-900';
+      });
+
+      document.querySelectorAll('.app-input').forEach((inp) => {
+        inp.className = state.darkMode
+          ? 'app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none bg-slate-950/80 border-slate-800 text-white placeholder-slate-500 focus:border-emerald-500'
+          : 'app-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-emerald-600';
+      });
+    }
+
+    async function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      try {
+        await dbEngine.put('settings', { key: 'theme', value: state.darkMode ? 'dark' : 'light' });
+      } catch (_) {}
+      applyThemeClasses();
+      renderNavigation();
+      renderActiveTab();
+    }
+
+    function cardClass() {
+      return state.darkMode ? 'glass-card-dark' : 'glass-card-light';
+    }
+
+    // ====================================================================
+    // 6. COMPUTED FINANCIAL METRICS (STRICTLY SEPARATED)
+    // ====================================================================
+    function computeMetrics() {
+      const todayISO = getTodayISO();
+      const monthPrefix = todayISO.slice(0, 7);
+      const yearPrefix = todayISO.slice(0, 4);
+      const week = getCurrentWeekRange();
+
+      let todayTotal = 0;
+      let weekTotal = 0;
+      let monthTotal = 0;
+      let yearTotal = 0;
+
+      state.expenses.forEach((exp) => {
+        const amt = Number(exp.amount) || 0;
+        if (exp.date === todayISO) todayTotal += amt;
+        if (exp.date >= week.start && exp.date <= week.end) weekTotal += amt;
+        if (exp.date && exp.date.startsWith(monthPrefix)) monthTotal += amt;
+        if (exp.date && exp.date.startsWith(yearPrefix)) yearTotal += amt;
+      });
+
+      const remainingBudget = state.monthlyBudget - monthTotal;
+      const budgetUsedPct = state.monthlyBudget > 0 ? Math.min((monthTotal / state.monthlyBudget) * 100, 100) : 0;
+
+      const enrichedLoans = state.loans.map((l) => {
+        const totalAmount = Number(l.amount) || 0;
+        const returnedAmount = (l.repayments || []).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const remainingBalance = Math.max(totalAmount - returnedAmount, 0);
+        let status = 'Unpaid';
+        if (remainingBalance === 0 && totalAmount > 0) status = 'Paid';
+        else if (returnedAmount > 0) status = 'Partially Paid';
+        return { ...l, totalAmount, returnedAmount, remainingBalance, status };
+      });
+
+      let totalGivenOutstanding = 0;
+      let totalGivenPrincipal = 0;
+      let totalTakenOutstanding = 0;
+      let totalTakenPrincipal = 0;
+
+      enrichedLoans.forEach((l) => {
+        if (l.type === 'given') {
+          totalGivenPrincipal += l.totalAmount;
+          totalGivenOutstanding += l.remainingBalance;
+        } else {
+          totalTakenPrincipal += l.totalAmount;
+          totalTakenOutstanding += l.remainingBalance;
+        }
+      });
+
+      const enrichedSavings = state.savings.map((g) => {
+        const target = Number(g.targetAmount) || 0;
+        const saved = (g.deposits || []).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+        const remaining = Math.max(target - saved, 0);
+        const progressPct = target > 0 ? Math.min((saved / target) * 100, 100) : 0;
+        return { ...g, target, saved, remaining, progressPct };
+      });
+
+      const totalSavingsBalance = enrichedSavings.reduce((s, g) => s + g.saved, 0);
+
+      return {
+        todayISO,
+        monthPrefix,
+        yearPrefix,
+        todayTotal,
+        weekTotal,
+        monthTotal,
+        yearTotal,
+        remainingBudget,
+        budgetUsedPct,
+        enrichedLoans,
+        totalGivenOutstanding,
+        totalGivenPrincipal,
+        totalTakenOutstanding,
+        totalTakenPrincipal,
+        enrichedSavings,
+        totalSavingsBalance
+      };
+    }
+
+    // ====================================================================
+    // 7. SVG BAR & DONUT CHART RENDERERS
+    // ====================================================================
+    function renderBarChartHTML(data, barColor = '#10b981') {
+      const maxVal = Math.max(...data.map((d) => d.value), 1);
+      return `
+        <div class="w-full pt-6">
+          <div class="relative h-52 flex items-end justify-between gap-1.5 sm:gap-2 pb-2 px-1">
+            ${data.map((item) => {
+              const pct = Math.max((item.value / maxVal) * 100, item.value > 0 ? 6 : 2);
+              const bgStyle = item.value > 0
+                ? `background: linear-gradient(180deg, ${barColor} 0%, ${barColor}aa 100%);`
+                : state.darkMode
+                ? 'background: rgba(51, 65, 85, 0.35);'
+                : 'background: rgba(203, 213, 225, 0.6);';
+              return `
+                <div class="relative flex-1 flex flex-col items-center h-full justify-end group">
+                  <div class="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-7 z-20 px-2 py-1 rounded-lg text-[10px] font-bold shadow-lg whitespace-nowrap pointer-events-none ${state.darkMode ? 'bg-slate-800 text-emerald-400 border border-slate-700' : 'bg-slate-900 text-emerald-300'}">
+                    ${formatPKR(item.value)}
+                  </div>
+                  <div class="w-full max-w-[34px] h-[82%] flex items-end justify-center">
+                    <div class="w-full rounded-t-lg transition-all duration-300 group-hover:brightness-110" style="height: ${pct}%; ${bgStyle}"></div>
+                  </div>
+                  <span class="mt-2 text-[10px] sm:text-[11px] font-medium truncate max-w-full ${state.darkMode ? 'text-slate-400' : 'text-slate-600'}">${escapeHTML(item.label)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDonutChartHTML(segments) {
+      const total = segments.reduce((s, x) => s + x.value, 0);
+      if (total === 0) {
+        return `<div class="h-52 flex flex-col items-center justify-center text-center p-4 text-xs text-slate-400">No expenses recorded for this month yet.</div>`;
+      }
+      const radius = 54;
+      const circumference = 2 * Math.PI * radius;
+      let offsetPct = 0;
+
+      const circles = segments.map((seg) => {
+        const pct = seg.value / total;
+        const dash = `${pct * circumference} ${circumference}`;
+        const dashOffset = -offsetPct * circumference;
+        offsetPct += pct;
+        return `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="${seg.color}" stroke-width="15" stroke-dasharray="${dash}" stroke-dashoffset="${dashOffset}"></circle>`;
+      }).join('');
+
+      const legend = segments.map((seg) => {
+        const pct = ((seg.value / total) * 100).toFixed(1);
+        return `
+          <div class="flex items-center justify-between p-2 rounded-lg text-xs ${state.darkMode ? 'hover:bg-slate-800/70' : 'hover:bg-slate-100'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${seg.color}"></span>
+              <span class="truncate font-medium">${escapeHTML(seg.name)}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0 ml-2">
+              <span class="font-bold">${formatPKR(seg.value)}</span>
+              <span class="text-slate-400 w-10 text-right">${pct}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <div class="relative w-40 h-40 flex-shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 140 140">${circles}</svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
+              <span class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Month Total</span>
+              <span class="text-xs font-extrabold mt-0.5 truncate max-w-[90px]">${formatPKR(total)}</span>
+            </div>
+          </div>
+          <div class="flex-1 w-full space-y-1.5 max-h-48 overflow-y-auto pr-1">${legend}</div>
+        </div>
+      `;
+    }
+
+    // ====================================================================
+    // 8. NAVIGATION & TAB RENDERING
+    // ====================================================================
+    function updateSidebarMeta() {
+      const totalRecs = state.expenses.length + state.loans.length + state.savings.length;
+      document.getElementById('sidebar-total-records').textContent = `${totalRecs} records`;
+      document.getElementById('sidebar-persist-label').textContent = state.dbStatus.persistentStorage
+        ? 'Durable Storage Granted'
+        : 'Auto-Backup Mirror On';
+    }
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.querySelectorAll('.nav-btn-desktop').forEach((btn) => {
+        const id = btn.getAttribute('data-tab');
+        const item = NAV_ITEMS.find((n) => n.id === id);
+        const active = state.activeTab === id;
+        btn.className = `nav-btn-desktop w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all ${
+          active
+            ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/25'
+            : state.darkMode
+            ? 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+        }`;
+        btn.innerHTML = `${getNavIconSVG(id, active)}<span>${item.label}</span>`;
+      });
+
+      mobileNav.innerHTML = NAV_ITEMS.map((item) => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center py-1.5 px-2 rounded-xl transition-all ${active ? 'text-emerald-500 font-bold' : 'text-slate-400'}">
+            ${getNavIconSVG(item.id, false)}
+            <span class="text-[10px] mt-1">${item.shortLabel}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      renderNavigation();
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActiveTab() {
+      const container = document.getElementById('main-content');
+      switch (state.activeTab) {
+        case 'dashboard':
+          container.innerHTML = renderDashboardHTML();
+          break;
+        case 'expenses':
+          container.innerHTML = renderExpensesHTML();
+          break;
+        case 'khata':
+          container.innerHTML = renderKhataHTML();
+          break;
+        case 'savings':
+          container.innerHTML = renderSavingsHTML();
+          break;
+        case 'reports':
+          container.innerHTML = renderReportsHTML();
+          break;
+        case 'settings':
+          container.innerHTML = renderSettingsHTML();
+          break;
+      }
+      applyThemeClasses();
+    }
+
+    // ====================================================================
+    // 9. VIEW 1: DASHBOARD HTML
+    // ====================================================================
+    function renderDashboardHTML() {
+      const m = computeMetrics();
+      const isEmpty = state.expenses.length === 0 && state.loans.length === 0 && state.savings.length === 0;
+
+      // Last 7 days daily spending
+      const last7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const val = state.expenses.filter((e) => e.date === iso).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        last7.push({ label: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`, value: val });
+      }
+
+      // 12-month graph for current year
+      const yr = String(new Date().getFullYear());
+      const monthly12 = SHORT_MONTHS.map((label, idx) => {
+        const pref = `${yr}-${String(idx + 1).padStart(2, '0')}`;
+        const val = state.expenses.filter((e) => e.date && e.date.startsWith(pref)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        return { label, value: val };
+      });
+
+      // Category breakdown for current month
+      const catMap = {};
+      state.expenses
+        .filter((e) => e.date && e.date.startsWith(m.monthPrefix))
+        .forEach((e) => {
+          catMap[e.category] = (catMap[e.category] || 0) + (Number(e.amount) || 0);
+        });
+      const segments = Object.entries(catMap)
+        .map(([name, value]) => ({
+          name,
+          value,
+          color: state.customCategories.find((c) => c.name === name)?.color || '#64748b'
+        }))
+        .sort((a, b) => b.value - a.value);
+
+      const recent5 = [...state.expenses]
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0))
+        .slice(0, 5);
+
+      return `
+        <div class="space-y-6 animate-fadeIn">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Financial Overview</h1>
+              <p class="text-sm text-slate-400 mt-0.5">Welcome back, Mudasir • Today is ${formatDateDDMMYYYY(m.todayISO)}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="openExpenseModal()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-600/25">+ Add Expense</button>
+              <button onclick="switchTab('khata'); openLoanModal('given');" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border ${state.darkMode ? 'bg-slate-900 border-slate-800 hover:bg-slate-800 text-slate-200' : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'}">New Khata</button>
+            </div>
+          </div>
+
+          ${isEmpty ? `
+            <div class="p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${cardClass()}">
+              <div>
+                <h3 class="text-base font-bold">Your IndexedDB Ledger is Ready & Clean</h3>
+                <p class="text-xs text-slate-400 mt-1">All entries save directly to IndexedDB (${DB_NAME}) and stay across browser closes and restarts. Load sample records or start adding your own.</p>
+              </div>
+              <button onclick="loadSampleData()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold whitespace-nowrap self-start sm:self-auto">Load Sample Data</button>
+            </div>
+          ` : ''}
+
+          ${state.monthlyBudget > 0 && m.budgetUsedPct >= 80 ? `
+            <div class="p-4 rounded-2xl border flex items-center justify-between gap-4 ${m.remainingBudget < 0 ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' : 'bg-amber-500/15 border-amber-500/40 text-amber-400'}">
+              <div class="text-xs sm:text-sm font-medium">
+                ${m.remainingBudget < 0
+                  ? `<strong>Budget Exceeded!</strong> You spent ${formatPKR(Math.abs(m.remainingBudget))} over your monthly limit of ${formatPKR(state.monthlyBudget)}.`
+                  : `<strong>Budget Warning:</strong> ${m.budgetUsedPct.toFixed(0)}% of monthly budget used (${formatPKR(m.remainingBudget)} remaining).`}
+              </div>
+              <button onclick="switchTab('settings')" class="text-xs font-bold underline whitespace-nowrap">Adjust Limit</button>
+            </div>
+          ` : ''}
+
+          <!-- 6 KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+            <div onclick="switchTab('expenses')" class="p-5 rounded-2xl border cursor-pointer kpi-hover ${cardClass()}">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today's Expenses</span>
+              <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-emerald-500">${formatPKR(m.todayTotal)}</div>
+              <div class="mt-2 flex items-center justify-between text-xs text-slate-400"><span>Rozana Kharcha</span><span class="text-emerald-500 font-semibold">View →</span></div>
+            </div>
+
+            <div onclick="switchTab('expenses')" class="p-5 rounded-2xl border cursor-pointer kpi-hover ${cardClass()}">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">This Month's Expenses</span>
+              <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-teal-400">${formatPKR(m.monthTotal)}</div>
+              <div class="mt-2 flex items-center justify-between text-xs text-slate-400"><span>${MONTH_NAMES[new Date().getMonth()]}</span><span>${m.budgetUsedPct.toFixed(0)}% of budget</span></div>
+            </div>
+
+            <div onclick="switchTab('settings')" class="p-5 rounded-2xl border cursor-pointer kpi-hover ${cardClass()}">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Remaining Monthly Budget</span>
+              <div class="mt-3 text-2xl sm:text-3xl font-extrabold ${m.remainingBudget < 0 ? 'text-rose-500' : 'text-sky-400'}">${formatPKR(m.remainingBudget)}</div>
+              <div class="mt-3 w-full h-2 rounded-full bg-slate-500/20 overflow-hidden">
+                <div class="h-full rounded-full ${m.remainingBudget < 0 ? 'bg-rose-500' : 'bg-sky-500'}" style="width:${m.budgetUsedPct}%"></div>
+              </div>
+            </div>
+
+            <div onclick="state.khataSubTab='given'; switchTab('khata')" class="p-5 rounded-2xl border cursor-pointer kpi-hover ${cardClass()}">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Money Given (Loans)</span>
+              <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-indigo-400">${formatPKR(m.totalGivenOutstanding)}</div>
+              <div class="mt-2 flex items-center justify-between text-xs text-slate-400"><span>Lena Hai</span><span>Principal: ${formatPKR(m.totalGivenPrincipal)}</span></div>
+            </div>
+
+            <div onclick="state.khataSubTab='taken'; switchTab('khata')" class="p-5 rounded-2xl border cursor-pointer kpi-hover ${cardClass()}">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Money Borrowed</span>
+              <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-amber-500">${formatPKR(m.totalTakenOutstanding)}</div>
+              <div class="mt-2 flex items-center justify-between text-xs text-slate-400"><span>Dena Hai</span><span>Principal: ${formatPKR(m.totalTakenPrincipal)}</span></div>
+            </div>
+
+            <div onclick="switchTab('savings')" class="p-5 rounded-2xl border cursor-pointer kpi-hover ${cardClass()}">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Personal Savings</span>
+              <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-purple-400">${formatPKR(m.totalSavingsBalance)}</div>
+              <div class="mt-2 flex items-center justify-between text-xs text-slate-400"><span>${state.savings.length} Goal(s)</span><span class="text-purple-400 font-semibold">Manage →</span></div>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-6 rounded-2xl border ${cardClass()}">
+              <div class="flex items-center justify-between mb-1">
+                <div><h3 class="text-base font-bold">Daily Spending (Last 7 Days)</h3><p class="text-xs text-slate-400">Rozana Kharcha in PKR</p></div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500">Week: ${formatPKR(m.weekTotal)}</span>
+              </div>
+              ${renderBarChartHTML(last7, '#10b981')}
+            </div>
+
+            <div class="p-6 rounded-2xl border ${cardClass()}">
+              <h3 class="text-base font-bold mb-1">Expense Category Breakdown</h3>
+              <p class="text-xs text-slate-400 mb-3">${MONTH_NAMES[new Date().getMonth()]} ${new Date().getFullYear()}</p>
+              ${renderDonutChartHTML(segments)}
+            </div>
+          </div>
+
+          <!-- Charts Row 2: Monthly Graph & Recent Transactions -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 p-6 rounded-2xl border ${cardClass()}">
+              <div class="flex items-center justify-between mb-1">
+                <div><h3 class="text-base font-bold">Monthly Expense Graph (${yr})</h3><p class="text-xs text-slate-400">Jan – Dec spending trend</p></div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-400">Year: ${formatPKR(m.yearTotal)}</span>
+              </div>
+              ${renderBarChartHTML(monthly12, '#6366f1')}
+            </div>
+
+            <div class="lg:col-span-5 p-6 rounded-2xl border flex flex-col ${cardClass()}">
+              <div class="flex items-center justify-between mb-4">
+                <div><h3 class="text-base font-bold">Recent Expenses</h3><p class="text-xs text-slate-400">Latest entries</p></div>
+                <button onclick="switchTab('expenses')" class="text-xs font-bold text-emerald-500 hover:underline">View All</button>
+              </div>
+              ${recent5.length === 0
+                ? `<div class="flex-1 flex items-center justify-center text-xs text-slate-400 py-8">No expenses recorded yet.</div>`
+                : `<div class="space-y-2.5">${recent5.map((exp) => {
+                    const col = state.customCategories.find((c) => c.name === exp.category)?.color || '#10b981';
+                    return `
+                      <div class="flex items-center justify-between p-3 rounded-xl border ${state.darkMode ? 'bg-slate-950/60 border-slate-800/80' : 'bg-slate-50 border-slate-200/70'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <span class="w-3 h-3 rounded-full flex-shrink-0" style="background:${col}"></span>
+                          <div class="min-w-0">
+                            <p class="text-sm font-semibold truncate">${escapeHTML(exp.title)}</p>
+                            <p class="text-[11px] text-slate-400">${escapeHTML(exp.category)} • ${formatDateDDMMYYYY(exp.date)}</p>
+                          </div>
+                        </div>
+                        <span class="text-sm font-extrabold text-rose-400 ml-3 whitespace-nowrap">-${formatPKR(exp.amount)}</span>
+                      </div>
+                    `;
+                  }).join('')}</div>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ====================================================================
+    // 10. VIEW 2: DAILY EXPENSE TRACKER (ROZANA KHARCHA)
+    // ====================================================================
+    function getFilteredExpenses() {
+      return state.expenses
+        .filter((exp) => {
+          const q = state.expenseSearch.trim().toLowerCase();
+          const matchSearch = !q || exp.title.toLowerCase().includes(q) || (exp.notes || '').toLowerCase().includes(q);
+          const matchCat = state.expenseFilterCategory === 'ALL' || exp.category === state.expenseFilterCategory;
+          const matchMonth = state.expenseFilterMonth === 'ALL' || (exp.date && exp.date.startsWith(state.expenseFilterMonth));
+          const matchDate = !state.expenseFilterDate || exp.date === state.expenseFilterDate;
+          return matchSearch && matchCat && matchMonth && matchDate;
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function renderExpensesHTML() {
+      const m = computeMetrics();
+      const filtered = getFilteredExpenses();
+      const filteredTotal = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      let bodyHTML = '';
+      if (state.expenseViewMode === 'list') {
+        bodyHTML = `
+          <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+            <span>Showing <strong>${filtered.length}</strong> expense(s)</span>
+            <span>Filtered Total: <strong class="text-emerald-500">${formatPKR(filteredTotal)}</strong></span>
+          </div>
+          ${filtered.length === 0
+            ? `<div class="text-center py-12 border border-dashed border-slate-500/25 rounded-2xl mt-3">
+                <p class="text-base font-bold">No Expenses Found</p>
+                <p class="text-xs text-slate-400 mt-1 mb-4">Add a new daily expense or adjust your filters.</p>
+                <button onclick="openExpenseModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ Add Expense</button>
+              </div>`
+            : `<div class="space-y-2.5 mt-3">${filtered.map((exp) => {
+                const col = state.customCategories.find((c) => c.name === exp.category)?.color || '#10b981';
+                return `
+                  <div class="p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${state.darkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}">
+                    <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                      <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 font-bold text-white shadow" style="background:${col}">${escapeHTML(exp.title.charAt(0).toUpperCase())}</div>
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <h4 class="text-sm sm:text-base font-bold truncate">${escapeHTML(exp.title)}</h4>
+                          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background:${col}22;color:${col}">${escapeHTML(exp.category)}</span>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-1">${formatDateDDMMYYYY(exp.date)}${exp.notes ? ` • <span class="italic">${escapeHTML(exp.notes)}</span>` : ''}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-500/10">
+                      <span class="text-base sm:text-lg font-extrabold text-rose-400">${formatPKR(exp.amount)}</span>
+                      <button onclick="openExpenseModal(null, '${exp.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:bg-indigo-500/10">Edit</button>
+                      <button onclick="confirmDeleteExpense('${exp.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10">Delete</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}</div>`
+          }
+        `;
+      } else {
+        const { year, month } = state.calendarMonth;
+        const firstDayIdx = new Date(year, month, 1).getDay();
+        const totalDays = new Date(year, month + 1, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < firstDayIdx; i++) cells.push(`<div class="h-20 rounded-xl opacity-0"></div>`);
+        for (let d = 1; d <= totalDays; d++) {
+          const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const dayItems = state.expenses.filter((e) => e.date === iso);
+          const daySum = dayItems.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          const isToday = iso === m.todayISO;
+          cells.push(`
+            <button onclick="selectCalendarDate('${iso}')" class="h-20 p-2 rounded-xl border text-left flex flex-col justify-between transition-all hover:border-emerald-500 ${isToday ? 'border-emerald-500 bg-emerald-500/10' : state.darkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}">
+              <span class="text-xs font-bold ${isToday ? 'text-emerald-400' : ''}">${d}</span>
+              ${daySum > 0
+                ? `<div><div class="text-[10px] sm:text-xs font-extrabold text-rose-400 truncate">Rs.${daySum.toLocaleString()}</div><div class="text-[9px] text-slate-400">${dayItems.length} item(s)</div></div>`
+                : `<span class="text-[10px] text-slate-500/50">—</span>`
+              }
+            </button>
+          `);
+        }
+
+        bodyHTML = `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <button onclick="stepCalendarMonth(-1)" class="px-3 py-1.5 rounded-xl border border-slate-500/20 hover:bg-slate-500/10 text-xs font-bold">← Prev</button>
+              <h3 class="text-base font-bold">${MONTH_NAMES[month]} ${year}</h3>
+              <button onclick="stepCalendarMonth(1)" class="px-3 py-1.5 rounded-xl border border-slate-500/20 hover:bg-slate-500/10 text-xs font-bold">Next →</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-400">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5">${cells.join('')}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-6 animate-fadeIn">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Daily Expense Tracker <span class="text-emerald-500 text-lg font-bold">(Rozana Kharcha)</span></h1>
+              <p class="text-sm text-slate-400 mt-0.5">Loans and savings are strictly separated from expense totals.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportExpensesCSV()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border ${state.darkMode ? 'bg-slate-900 border-slate-800 hover:bg-slate-800' : 'bg-white border-slate-200 hover:bg-slate-100'}">Export CSV</button>
+              <button onclick="openExpenseModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-600/25">+ Add Expense</button>
+            </div>
+          </div>
+
+          <!-- Daily / Weekly / Monthly / Yearly Totals -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Daily Total</span><div class="text-xl sm:text-2xl font-extrabold text-emerald-500 mt-1">${formatPKR(m.todayTotal)}</div><span class="text-[11px] text-slate-400">${formatDateDDMMYYYY(m.todayISO)}</span></div>
+            <div class="p-4 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Weekly Total</span><div class="text-xl sm:text-2xl font-extrabold text-teal-400 mt-1">${formatPKR(m.weekTotal)}</div><span class="text-[11px] text-slate-400">Current Week</span></div>
+            <div class="p-4 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Monthly Total</span><div class="text-xl sm:text-2xl font-extrabold text-indigo-400 mt-1">${formatPKR(m.monthTotal)}</div><span class="text-[11px] text-slate-400">${MONTH_NAMES[new Date().getMonth()]}</span></div>
+            <div class="p-4 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Yearly Total</span><div class="text-xl sm:text-2xl font-extrabold text-purple-400 mt-1">${formatPKR(m.yearTotal)}</div><span class="text-[11px] text-slate-400">Year ${new Date().getFullYear()}</span></div>
+          </div>
+
+          <!-- Quick Fill Presets -->
+          <div class="p-4 rounded-2xl border flex flex-wrap items-center gap-2 ${cardClass()}">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Quick Fill:</span>
+            ${QUICK_EXPENSE_PRESETS.map((p, idx) => `<button onclick="openExpenseModal(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-semibold border hover:border-emerald-500 ${state.darkMode ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'}">+ ${escapeHTML(p.title)} (${formatPKR(p.amount)})</button>`).join('')}
+          </div>
+
+          <!-- Filter & List/Calendar Panel -->
+          <div class="p-4 sm:p-5 rounded-2xl border space-y-4 ${cardClass()}">
+            <div class="flex flex-col lg:flex-row gap-3">
+              <input type="text" value="${escapeHTML(state.expenseSearch)}" oninput="state.expenseSearch=this.value; renderActiveTab();" placeholder="Search expenses by title or note..." class="app-input flex-1 px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
+              <select onchange="state.expenseFilterCategory=this.value; renderActiveTab();" class="app-input px-3.5 py-2.5 rounded-xl border text-sm outline-none">
+                <option value="ALL" ${state.expenseFilterCategory === 'ALL' ? 'selected' : ''}>All Categories</option>
+                ${state.customCategories.map((c) => `<option value="${escapeHTML(c.name)}" ${state.expenseFilterCategory === c.name ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')}
+              </select>
+              <input type="month" value="${state.expenseFilterMonth === 'ALL' ? '' : state.expenseFilterMonth}" onchange="state.expenseFilterMonth=this.value||'ALL'; renderActiveTab();" class="app-input px-3 py-2.5 rounded-xl border text-sm outline-none" />
+              <input type="date" value="${state.expenseFilterDate}" onchange="state.expenseFilterDate=this.value; renderActiveTab();" class="app-input px-3 py-2.5 rounded-xl border text-sm outline-none" />
+              <button onclick="resetExpenseFilters()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-500/10">Reset</button>
+              <div class="flex rounded-xl p-1 bg-slate-500/10 self-start">
+                <button onclick="state.expenseViewMode='list'; renderActiveTab();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.expenseViewMode === 'list' ? 'bg-emerald-600 text-white' : 'text-slate-400'}">List</button>
+                <button onclick="state.expenseViewMode='calendar'; renderActiveTab();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${state.expenseViewMode === 'calendar' ? 'bg-emerald-600 text-white' : 'text-slate-400'}">Calendar</button>
+              </div>
+            </div>
+            ${bodyHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    function resetExpenseFilters() {
+      state.expenseSearch = '';
+      state.expenseFilterCategory = 'ALL';
+      state.expenseFilterMonth = 'ALL';
+      state.expenseFilterDate = '';
+      renderActiveTab();
+    }
+
+    function stepCalendarMonth(delta) {
+      const d = new Date(state.calendarMonth.year, state.calendarMonth.month + delta, 1);
+      state.calendarMonth = { year: d.getFullYear(), month: d.getMonth() };
+      renderActiveTab();
+    }
+
+    function selectCalendarDate(iso) {
+      state.expenseFilterDate = iso;
+      state.expenseFilterMonth = 'ALL';
+      state.expenseViewMode = 'list';
+      renderActiveTab();
+    }
+
+    // Expense Modal & CRUD
+    function openExpenseModal(presetIdx = null, editId = null) {
+      const catSelect = document.getElementById('exp-category');
+      catSelect.innerHTML = state.customCategories
+        .map((c) => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`)
+        .join('');
+
+      if (editId) {
+        const exp = state.expenses.find((e) => e.id === editId);
+        if (!exp) return;
+        document.getElementById('expense-modal-title').textContent = 'Edit Expense';
+        document.getElementById('expense-submit-btn').textContent = 'Update Expense';
+        document.getElementById('exp-edit-id').value = exp.id;
+        document.getElementById('exp-title').value = exp.title;
+        document.getElementById('exp-amount').value = exp.amount;
+        document.getElementById('exp-date').value = exp.date;
+        catSelect.value = exp.category;
+        document.getElementById('exp-notes').value = exp.notes || '';
+      } else {
+        const preset = presetIdx !== null ? QUICK_EXPENSE_PRESETS[presetIdx] : null;
+        document.getElementById('expense-modal-title').textContent = 'Add Daily Expense';
+        document.getElementById('expense-submit-btn').textContent = 'Save Expense';
+        document.getElementById('exp-edit-id').value = '';
+        document.getElementById('exp-title').value = preset ? preset.title : '';
+        document.getElementById('exp-amount').value = preset ? preset.amount : '';
+        document.getElementById('exp-date').value = getTodayISO();
+        catSelect.value = preset ? preset.category : (state.customCategories[0]?.name || 'Food & Dining');
+        document.getElementById('exp-notes').value = '';
+      }
+
+      document.getElementById('expense-modal').classList.remove('hidden');
+      applyThemeClasses();
+    }
+
+    function closeExpenseModal() {
+      document.getElementById('expense-modal').classList.add('hidden');
+    }
+
+    async function handleExpenseSubmit(event) {
+      event.preventDefault();
+      const editId = document.getElementById('exp-edit-id').value;
+      const title = document.getElementById('exp-title').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const date = document.getElementById('exp-date').value;
+      const category = document.getElementById('exp-category').value;
+      const notes = document.getElementById('exp-notes').value.trim();
+
+      if (!title || isNaN(amount) || amount <= 0 || !date) {
+        return showToast('Please provide valid expense title, amount, and date.', 'error');
+      }
+
+      if (!editId) {
+        const isDup = state.expenses.some(
+          (e) =>
+            e.title.toLowerCase() === title.toLowerCase() &&
+            Number(e.amount) === amount &&
+            e.date === date &&
+            Date.now() - (e.createdAt || 0) < 60000
+        );
+        if (isDup) return showToast('Duplicate entry prevented.', 'error');
+      }
+
+      const existing = editId ? state.expenses.find((e) => e.id === editId) : null;
+      const record = {
+        id: editId || generateId(),
+        title,
+        amount,
+        date,
+        category,
+        notes,
+        createdAt: existing ? existing.createdAt : Date.now()
+      };
+
+      try {
+        await dbEngine.put('expenses', record);
+        state.expenses = editId
+          ? state.expenses.map((e) => (e.id === record.id ? record : e))
+          : [record, ...state.expenses];
+
+        await recordAutoSnapshot(editId ? `Edited Expense: ${title}` : `Added Expense: ${title}`);
+        closeExpenseModal();
+        renderActiveTab();
+        showToast(editId ? 'Expense updated in IndexedDB!' : `Saved ${formatPKR(amount)} to IndexedDB!`);
+      } catch (err) {
+        showToast('Failed to write expense to IndexedDB.', 'error');
+      }
+    }
+
+    function confirmDeleteExpense(id) {
+      const exp = state.expenses.find((e) => e.id === id);
+      if (!exp) return;
+      openConfirmModal(
+        'Permanently Delete Expense?',
+        `Delete "${exp.title}" (${formatPKR(exp.amount)}) on ${formatDateDDMMYYYY(exp.date)} from IndexedDB?`,
+        'Delete Permanently',
+        async () => {
+          try {
+            await dbEngine.delete('expenses', exp.id);
+            state.expenses = state.expenses.filter((e) => e.id !== exp.id);
+            await recordAutoSnapshot(`Deleted Expense: ${exp.title}`);
+            closeConfirmModal();
+            renderActiveTab();
+            showToast('Expense deleted from IndexedDB.');
+          } catch (err) {
+            showToast('Delete failed.', 'error');
+          }
+        }
+      );
+    }
+
+    // ====================================================================
+    // 11. VIEW 3: MY KHATA (LOAN GIVEN & BORROWED)
+    // ====================================================================
+    function renderKhataHTML() {
+      const m = computeMetrics();
+      const q = state.khataSearch.trim().toLowerCase();
+
+      let listContent = '';
+      if (state.khataSubTab === 'accounts') {
+        const accMap = {};
+        m.enrichedLoans.forEach((l) => {
+          const key = l.personName.trim().toLowerCase();
+          if (!accMap[key]) {
+            accMap[key] = { personName: l.personName.trim(), givenRem: 0, takenRem: 0, items: [] };
+          }
+          if (l.type === 'given') accMap[key].givenRem += l.remainingBalance;
+          else accMap[key].takenRem += l.remainingBalance;
+          accMap[key].items.push(l);
+        });
+        const accounts = Object.values(accMap).filter((a) => !q || a.personName.toLowerCase().includes(q));
+
+        listContent = accounts.length === 0
+          ? `<div class="text-center py-10 text-xs text-slate-400">No person Khata accounts found.</div>`
+          : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${accounts.map((acc) => {
+              const open = state.expandedPerson === acc.personName;
+              return `
+                <div class="p-4 rounded-2xl border ${state.darkMode ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'}">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center">${escapeHTML(acc.personName.charAt(0).toUpperCase())}</div>
+                      <div><h4 class="font-bold text-sm sm:text-base">${escapeHTML(acc.personName)}</h4><span class="text-xs text-slate-400">${acc.items.length} record(s)</span></div>
+                    </div>
+                    <button onclick="state.expandedPerson = ${open ? 'null' : `'${escapeHTML(acc.personName)}'`}; renderActiveTab();" class="text-xs font-bold text-indigo-400 hover:underline">${open ? 'Hide' : 'History'}</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-slate-500/15 text-xs">
+                    <div><span class="text-slate-400 block">Lena Hai (They Owe):</span><span class="font-extrabold text-indigo-400">${formatPKR(acc.givenRem)}</span></div>
+                    <div><span class="text-slate-400 block">Dena Hai (You Owe):</span><span class="font-extrabold text-amber-500">${formatPKR(acc.takenRem)}</span></div>
+                  </div>
+                  ${open ? `<div class="mt-3 pt-3 border-t border-slate-500/15 space-y-2">${acc.items.map((t) => `<div class="p-2 rounded-lg bg-slate-500/10 flex justify-between text-xs"><span><strong>${t.type === 'given' ? 'Gave' : 'Borrowed'}</strong> ${formatPKR(t.totalAmount)} (${formatDateDDMMYYYY(t.date)})</span><span class="font-bold">Bal: ${formatPKR(t.remainingBalance)}</span></div>`).join('')}</div>` : ''}
+                </div>
+              `;
+            }).join('')}</div>`;
+      } else {
+        const items = m.enrichedLoans
+          .filter((l) => l.type === state.khataSubTab)
+          .filter((l) => !q || l.personName.toLowerCase().includes(q) || (l.purpose || '').toLowerCase().includes(q))
+          .filter((l) => state.khataStatusFilter === 'ALL' || l.status === state.khataStatusFilter)
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        listContent = items.length === 0
+          ? `<div class="text-center py-10 text-xs text-slate-400">No Khata records in this view.</div>`
+          : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${items.map((loan) => {
+              const badge = loan.status === 'Paid'
+                ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
+                : loan.status === 'Partially Paid'
+                ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+                : 'bg-rose-500/15 text-rose-500 border-rose-500/30';
+
+              const repHTML = (loan.repayments || []).length > 0
+                ? `<div class="mb-3 space-y-1">${loan.repayments.map((r) => `<div class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/5"><span class="text-slate-400">${formatDateDDMMYYYY(r.date)} ${r.note ? '• ' + escapeHTML(r.note) : ''}</span><div class="flex items-center gap-2"><span class="font-bold text-emerald-500">+${formatPKR(r.amount)}</span><button onclick="confirmDeleteRepayment('${loan.id}', '${r.id}')" class="text-rose-400 text-[11px]">✕</button></div></div>`).join('')}</div>`
+                : '';
+
+              return `
+                <div class="p-5 rounded-2xl border flex flex-col justify-between ${state.darkMode ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'}">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div><h4 class="text-base font-extrabold">${escapeHTML(loan.personName)}</h4><p class="text-xs text-slate-400 mt-0.5">${formatDateDDMMYYYY(loan.date)}${loan.purpose ? ' • ' + escapeHTML(loan.purpose) : ''}</p></div>
+                      <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${badge}">${loan.status}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 my-4 p-3 rounded-xl bg-slate-500/5 border border-slate-500/10 text-xs">
+                      <div><span class="text-slate-400 block">${loan.type === 'given' ? 'Given' : 'Borrowed'}</span><span class="font-bold text-sm">${formatPKR(loan.totalAmount)}</span></div>
+                      <div><span class="text-slate-400 block">${loan.type === 'given' ? 'Returned' : 'Repaid'}</span><span class="font-bold text-sm text-emerald-500">${formatPKR(loan.returnedAmount)}</span></div>
+                      <div><span class="text-slate-400 block">Remaining</span><span class="font-extrabold text-sm text-amber-500">${formatPKR(loan.remainingBalance)}</span></div>
+                    </div>
+                    ${repHTML}
+                  </div>
+                  <div class="flex items-center justify-between pt-3 border-t border-slate-500/15">
+                    ${loan.remainingBalance > 0
+                      ? `<button onclick="openRepaymentModal('${loan.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">+ ${loan.type === 'given' ? 'Record Return' : 'Record Repayment'}</button>`
+                      : `<span class="text-xs font-bold text-emerald-500">✓ Settled</span>`
+                    }
+                    <div class="flex items-center gap-1">
+                      <button onclick="openLoanModal(null, '${loan.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-indigo-400 hover:bg-indigo-500/10">Edit</button>
+                      <button onclick="confirmDeleteLoan('${loan.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10">Delete</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}</div>`;
+      }
+
+      return `
+        <div class="space-y-6 animate-fadeIn">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">My Khata <span class="text-indigo-400 text-lg font-bold">(Loan Ledger)</span></h1>
+              <p class="text-sm text-slate-400 mt-0.5">Track money given and borrowed with individual person accounts.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openLoanModal('given')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/25">+ Give Loan (Lena)</button>
+              <button onclick="openLoanModal('taken')" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-amber-600/25">+ Borrow Money (Dena)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Total Given</span><div class="text-xl font-extrabold mt-1">${formatPKR(m.totalGivenPrincipal)}</div></div>
+            <div class="p-4 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Lena Hai (Receivable)</span><div class="text-xl font-extrabold text-indigo-400 mt-1">${formatPKR(m.totalGivenOutstanding)}</div></div>
+            <div class="p-4 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Total Borrowed</span><div class="text-xl font-extrabold mt-1">${formatPKR(m.totalTakenPrincipal)}</div></div>
+            <div class="p-4 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Dena Hai (Payable)</span><div class="text-xl font-extrabold text-amber-500 mt-1">${formatPKR(m.totalTakenOutstanding)}</div></div>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl border space-y-4 ${cardClass()}">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="state.khataSubTab='given'; renderActiveTab();" class="px-4 py-2 rounded-xl text-xs font-bold ${state.khataSubTab === 'given' ? 'bg-indigo-600 text-white' : 'bg-slate-500/15 text-slate-400'}">A. Money Given</button>
+                <button onclick="state.khataSubTab='taken'; renderActiveTab();" class="px-4 py-2 rounded-xl text-xs font-bold ${state.khataSubTab === 'taken' ? 'bg-indigo-600 text-white' : 'bg-slate-500/15 text-slate-400'}">B. Money Borrowed</button>
+                <button onclick="state.khataSubTab='accounts'; renderActiveTab();" class="px-4 py-2 rounded-xl text-xs font-bold ${state.khataSubTab === 'accounts' ? 'bg-indigo-600 text-white' : 'bg-slate-500/15 text-slate-400'}">Person Accounts</button>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" value="${escapeHTML(state.khataSearch)}" oninput="state.khataSearch=this.value; renderActiveTab();" placeholder="Search person..." class="app-input px-3.5 py-2 rounded-xl border text-xs sm:text-sm outline-none" />
+                ${state.khataSubTab !== 'accounts' ? `
+                  <select onchange="state.khataStatusFilter=this.value; renderActiveTab();" class="app-input px-3 py-2 rounded-xl border text-xs sm:text-sm outline-none">
+                    <option value="ALL" ${state.khataStatusFilter === 'ALL' ? 'selected' : ''}>All Statuses</option>
+                    <option value="Unpaid" ${state.khataStatusFilter === 'Unpaid' ? 'selected' : ''}>Unpaid</option>
+                    <option value="Partially Paid" ${state.khataStatusFilter === 'Partially Paid' ? 'selected' : ''}>Partially Paid</option>
+                    <option value="Paid" ${state.khataStatusFilter === 'Paid' ? 'selected' : ''}>Paid</option>
+                  </select>
+                ` : ''}
+              </div>
+            </div>
+            ${listContent}
+          </div>
+        </div>
+      `;
+    }
+
+    function setLoanFormType(type) {
+      document.getElementById('loan-type').value = type;
+      const gBtn = document.getElementById('loan-type-given-btn');
+      const tBtn = document.getElementById('loan-type-taken-btn');
+      if (type === 'given') {
+        gBtn.className = 'py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow';
+        tBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-400';
+      } else {
+        tBtn.className = 'py-2 rounded-lg text-xs font-bold bg-amber-600 text-white shadow';
+        gBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-400';
+      }
+    }
+
+    function openLoanModal(defaultType = 'given', editId = null) {
+      if (editId) {
+        const l = state.loans.find((x) => x.id === editId);
+        if (!l) return;
+        document.getElementById('loan-modal-title').textContent = 'Edit Khata Entry';
+        document.getElementById('loan-edit-id').value = l.id;
+        setLoanFormType(l.type);
+        document.getElementById('loan-person').value = l.personName;
+        document.getElementById('loan-amount').value = l.amount;
+        document.getElementById('loan-date').value = l.date;
+        document.getElementById('loan-purpose').value = l.purpose || '';
+      } else {
+        document.getElementById('loan-modal-title').textContent = defaultType === 'given' ? 'Record Money Given (Loan)' : 'Record Money Borrowed';
+        document.getElementById('loan-edit-id').value = '';
+        setLoanFormType(defaultType);
+        document.getElementById('loan-person').value = '';
+        document.getElementById('loan-amount').value = '';
+        document.getElementById('loan-date').value = getTodayISO();
+        document.getElementById('loan-purpose').value = '';
+      }
+      document.getElementById('loan-modal').classList.remove('hidden');
+      applyThemeClasses();
+    }
+
+    function closeLoanModal() {
+      document.getElementById('loan-modal').classList.add('hidden');
+    }
+
+    async function handleLoanSubmit(event) {
+      event.preventDefault();
+      const editId = document.getElementById('loan-edit-id').value;
+      const type = document.getElementById('loan-type').value;
+      const personName = document.getElementById('loan-person').value.trim();
+      const amount = parseFloat(document.getElementById('loan-amount').value);
+      const date = document.getElementById('loan-date').value;
+      const purpose = document.getElementById('loan-purpose').value.trim();
+
+      if (!personName || isNaN(amount) || amount <= 0 || !date) {
+        return showToast('Please enter valid person name, amount, and date.', 'error');
+      }
+
+      const existing = editId ? state.loans.find((x) => x.id === editId) : null;
+      const record = {
+        id: editId || generateId(),
+        type,
+        personName,
+        amount,
+        date,
+        purpose,
+        repayments: existing ? existing.repayments || [] : [],
+        createdAt: existing ? existing.createdAt : Date.now()
+      };
+
+      try {
+        await dbEngine.put('loans', record);
+        state.loans = editId ? state.loans.map((x) => (x.id === record.id ? record : x)) : [record, ...state.loans];
+        await recordAutoSnapshot(`Khata Save: ${personName}`);
+        closeLoanModal();
+        renderActiveTab();
+        showToast('Khata record saved to IndexedDB!');
+      } catch (err) {
+        showToast('Failed to save Khata record.', 'error');
+      }
+    }
+
+    function confirmDeleteLoan(id) {
+      const loan = state.loans.find((x) => x.id === id);
+      if (!loan) return;
+      openConfirmModal(
+        'Permanently Delete Khata Record?',
+        `Delete ${loan.type === 'given' ? 'loan given to' : 'loan taken from'} ${loan.personName} (${formatPKR(loan.amount)}) from IndexedDB?`,
+        'Delete Permanently',
+        async () => {
+          try {
+            await dbEngine.delete('loans', loan.id);
+            state.loans = state.loans.filter((x) => x.id !== loan.id);
+            await recordAutoSnapshot(`Deleted Khata: ${loan.personName}`);
+            closeConfirmModal();
+            renderActiveTab();
+            showToast('Khata record deleted.');
+          } catch (err) {
+            showToast('Delete failed.', 'error');
+          }
+        }
+      );
+    }
+
+    function openRepaymentModal(loanId) {
+      const loan = computeMetrics().enrichedLoans.find((x) => x.id === loanId);
+      if (!loan) return;
+      document.getElementById('rep-loan-id').value = loan.id;
+      document.getElementById('repayment-modal-title').textContent = loan.type === 'given' ? 'Record Loan Return' : 'Record Loan Repayment';
+      document.getElementById('repayment-modal-subtitle').textContent = `${loan.personName} • Remaining Balance: ${formatPKR(loan.remainingBalance)}`;
+      const amtInput = document.getElementById('rep-amount');
+      amtInput.max = loan.remainingBalance;
+      amtInput.value = loan.remainingBalance;
+      document.getElementById('rep-date').value = getTodayISO();
+      document.getElementById('rep-note').value = '';
+      document.getElementById('repayment-modal').classList.remove('hidden');
+      applyThemeClasses();
+    }
+
+    function closeRepaymentModal() {
+      document.getElementById('repayment-modal').classList.add('hidden');
+    }
+
+    async function handleRepaymentSubmit(event) {
+      event.preventDefault();
+      const loanId = document.getElementById('rep-loan-id').value;
+      const loan = computeMetrics().enrichedLoans.find((x) => x.id === loanId);
+      if (!loan) return;
+
+      const payAmt = parseFloat(document.getElementById('rep-amount').value);
+      const date = document.getElementById('rep-date').value || getTodayISO();
+      const note = document.getElementById('rep-note').value.trim();
+
+      if (isNaN(payAmt) || payAmt <= 0 || payAmt > loan.remainingBalance) {
+        return showToast(`Enter an amount up to ${formatPKR(loan.remainingBalance)}.`, 'error');
+      }
+
+      const cleanLoan = {
+        id: loan.id,
+        type: loan.type,
+        personName: loan.personName,
+        amount: loan.amount,
+        date: loan.date,
+        purpose: loan.purpose,
+        repayments: [...(loan.repayments || []), { id: generateId(), amount: payAmt, date, note }],
+        createdAt: loan.createdAt
+      };
+
+      try {
+        await dbEngine.put('loans', cleanLoan);
+        state.loans = state.loans.map((x) => (x.id === cleanLoan.id ? cleanLoan : x));
+        await recordAutoSnapshot(`Repayment (${cleanLoan.personName}): ${formatPKR(payAmt)}`);
+        closeRepaymentModal();
+        renderActiveTab();
+        showToast(`Saved ${formatPKR(payAmt)} repayment!`);
+      } catch (err) {
+        showToast('Failed to save repayment.', 'error');
+      }
+    }
+
+    function confirmDeleteRepayment(loanId, repId) {
+      const loan = state.loans.find((x) => x.id === loanId);
+      if (!loan) return;
+      openConfirmModal(
+        'Delete Repayment Entry?',
+        `Remove this repayment entry for ${loan.personName} and recalculate remaining balance?`,
+        'Remove',
+        async () => {
+          try {
+            const cleanLoan = {
+              id: loan.id,
+              type: loan.type,
+              personName: loan.personName,
+              amount: loan.amount,
+              date: loan.date,
+              purpose: loan.purpose,
+              repayments: (loan.repayments || []).filter((r) => r.id !== repId),
+              createdAt: loan.createdAt
+            };
+            await dbEngine.put('loans', cleanLoan);
+            state.loans = state.loans.map((x) => (x.id === cleanLoan.id ? cleanLoan : x));
+            await recordAutoSnapshot(`Removed Repayment: ${loan.personName}`);
+            closeConfirmModal();
+            renderActiveTab();
+            showToast('Repayment removed.');
+          } catch (err) {
+            showToast('Failed to remove repayment.', 'error');
+          }
+        }
+      );
+    }
+
+    // ====================================================================
+    // 12. VIEW 4: PERSONAL SAVINGS (PAISE SAVE KARNA)
+    // ====================================================================
+    function renderSavingsHTML() {
+      const m = computeMetrics();
+      const totalTarget = m.enrichedSavings.reduce((s, g) => s + g.target, 0);
+
+      const cardsHTML = m.enrichedSavings.length === 0
+        ? `<div class="text-center py-12 border border-dashed border-slate-500/25 rounded-2xl">
+            <p class="text-base font-bold">No Savings Goals Yet</p>
+            <p class="text-xs text-slate-400 mt-1 mb-4">Create a goal such as "Buy a Laptop" (Rs. 100,000) and start saving.</p>
+            <button onclick="openGoalModal()" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">+ New Savings Goal</button>
+          </div>`
+        : `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${m.enrichedSavings.map((goal) => {
+            const expanded = state.expandedGoalId === goal.id;
+            const depositsHTML = expanded
+              ? `<div class="pt-2 space-y-1.5 max-h-40 overflow-y-auto">${(goal.deposits || []).length === 0
+                  ? `<p class="text-xs text-slate-400 italic">No deposits yet.</p>`
+                  : [...goal.deposits].sort((a, b) => (b.date || '').localeCompare(a.date || '')).map((d) => `
+                      <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-purple-500/10">
+                        <span><strong class="text-emerald-400">+${formatPKR(d.amount)}</strong> <span class="text-slate-400 ml-1">${formatDateDDMMYYYY(d.date)} ${d.note ? '• ' + escapeHTML(d.note) : ''}</span></span>
+                        <button onclick="confirmDeleteDeposit('${goal.id}', '${d.id}')" class="text-rose-400 text-xs px-1">✕</button>
+                      </div>
+                    `).join('')
+                }</div>`
+              : '';
+
+            return `
+              <div class="p-6 rounded-2xl border flex flex-col justify-between ${cardClass()}">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <h3 class="text-lg font-extrabold">${escapeHTML(goal.goalName)}</h3>
+                        ${goal.saved >= goal.target && goal.target > 0 ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">Completed!</span>` : ''}
+                      </div>
+                      <p class="text-xs text-slate-400 mt-0.5">Target: <strong>${formatPKR(goal.target)}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="openGoalModal('${goal.id}')" class="px-2 py-1 rounded-lg text-xs text-indigo-400 hover:bg-indigo-500/10">Edit</button>
+                      <button onclick="confirmDeleteGoal('${goal.id}')" class="px-2 py-1 rounded-lg text-xs text-rose-500 hover:bg-rose-500/10">Delete</button>
+                    </div>
+                  </div>
+
+                  <div class="my-5">
+                    <div class="flex justify-between text-xs font-bold mb-2">
+                      <span class="text-purple-400">Saved: ${formatPKR(goal.saved)}</span>
+                      <span>${goal.progressPct.toFixed(1)}%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-slate-500/20 overflow-hidden">
+                      <div class="h-full rounded-full bg-gradient-to-r from-purple-500 to-emerald-400 transition-all duration-500" style="width:${goal.progressPct}%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-400 mt-2">
+                      <span>Remaining:</span>
+                      <span class="font-bold">${formatPKR(goal.remaining)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-2 pt-3 border-t border-slate-500/15">
+                  <div class="flex items-center justify-between">
+                    <button onclick="openDepositModal('${goal.id}')" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow">+ Add Money</button>
+                    <button onclick="state.expandedGoalId = ${expanded ? 'null' : `'${goal.id}'`}; renderActiveTab();" class="text-xs font-semibold text-slate-400 hover:text-purple-400">${expanded ? 'Hide History' : `History (${(goal.deposits || []).length})`}</button>
+                  </div>
+                  ${depositsHTML}
+                </div>
+              </div>
+            `;
+          }).join('')}</div>`;
+
+      return `
+        <div class="space-y-6 animate-fadeIn">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">My Savings <span class="text-purple-400 text-lg font-bold">(Paise Save Karna)</span></h1>
+              <p class="text-sm text-slate-400 mt-0.5">Set savings goals, add deposits, and track progress toward every target.</p>
+            </div>
+            <button onclick="openGoalModal()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold shadow-lg shadow-purple-600/25 self-start sm:self-auto">+ New Savings Goal</button>
+          </div>
+
+          <div class="p-6 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${cardClass()}">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Personal Savings</span>
+              <div class="text-2xl sm:text-3xl font-extrabold text-purple-400 mt-1">${formatPKR(m.totalSavingsBalance)}</div>
+            </div>
+            <div class="text-xs text-slate-400">Goals: <strong>${state.savings.length}</strong> • Total Target: <strong>${formatPKR(totalTarget)}</strong></div>
+          </div>
+
+          ${cardsHTML}
+        </div>
+      `;
+    }
+
+    function openGoalModal(editId = null) {
+      if (editId) {
+        const g = state.savings.find((x) => x.id === editId);
+        if (!g) return;
+        document.getElementById('goal-modal-title').textContent = 'Edit Savings Goal';
+        document.getElementById('goal-edit-id').value = g.id;
+        document.getElementById('goal-name').value = g.goalName;
+        document.getElementById('goal-target').value = g.targetAmount;
+      } else {
+        document.getElementById('goal-modal-title').textContent = 'New Personal Savings Goal';
+        document.getElementById('goal-edit-id').value = '';
+        document.getElementById('goal-name').value = '';
+        document.getElementById('goal-target').value = '';
+      }
+      document.getElementById('goal-modal').classList.remove('hidden');
+      applyThemeClasses();
+    }
+
+    function closeGoalModal() {
+      document.getElementById('goal-modal').classList.add('hidden');
+    }
+
+    async function handleGoalSubmit(event) {
+      event.preventDefault();
+      const editId = document.getElementById('goal-edit-id').value;
+      const goalName = document.getElementById('goal-name').value.trim();
+      const targetAmount = parseFloat(document.getElementById('goal-target').value);
+
+      if (!goalName || isNaN(targetAmount) || targetAmount <= 0) {
+        return showToast('Enter a valid goal name and target amount.', 'error');
+      }
+
+      const existing = editId ? state.savings.find((x) => x.id === editId) : null;
+      const record = {
+        id: editId || generateId(),
+        goalName,
+        targetAmount,
+        deposits: existing ? existing.deposits || [] : [],
+        createdAt: existing ? existing.createdAt : Date.now()
+      };
+
+      try {
+        await dbEngine.put('savings', record);
+        state.savings = editId ? state.savings.map((x) => (x.id === record.id ? record : x)) : [record, ...state.savings];
+        await recordAutoSnapshot(`Goal Saved: ${goalName}`);
+        closeGoalModal();
+        renderActiveTab();
+        showToast('Savings goal saved to IndexedDB!');
+      } catch (err) {
+        showToast('Failed to save goal.', 'error');
+      }
+    }
+
+    function confirmDeleteGoal(id) {
+      const g = state.savings.find((x) => x.id === id);
+      if (!g) return;
+      openConfirmModal(
+        'Permanently Delete Savings Goal?',
+        `Delete goal "${g.goalName}" and all its deposit history from IndexedDB?`,
+        'Delete Permanently',
+        async () => {
+          try {
+            await dbEngine.delete('savings', g.id);
+            state.savings = state.savings.filter((x) => x.id !== g.id);
+            await recordAutoSnapshot(`Deleted Goal: ${g.goalName}`);
+            closeConfirmModal();
+            renderActiveTab();
+            showToast('Savings goal deleted.');
+          } catch (err) {
+            showToast('Delete failed.', 'error');
+          }
+        }
+      );
+    }
+
+    function openDepositModal(goalId) {
+      const g = computeMetrics().enrichedSavings.find((x) => x.id === goalId);
+      if (!g) return;
+      document.getElementById('dep-goal-id').value = g.id;
+      document.getElementById('deposit-modal-subtitle').textContent = `${g.goalName} • Saved: ${formatPKR(g.saved)} / ${formatPKR(g.target)}`;
+      document.getElementById('dep-amount').value = '';
+      document.getElementById('dep-date').value = getTodayISO();
+      document.getElementById('dep-note').value = '';
+      document.getElementById('deposit-modal').classList.remove('hidden');
+      applyThemeClasses();
+    }
+
+    function closeDepositModal() {
+      document.getElementById('deposit-modal').classList.add('hidden');
+    }
+
+    async function handleDepositSubmit(event) {
+      event.preventDefault();
+      const goalId = document.getElementById('dep-goal-id').value;
+      const g = state.savings.find((x) => x.id === goalId);
+      if (!g) return;
+
+      const amt = parseFloat(document.getElementById('dep-amount').value);
+      const date = document.getElementById('dep-date').value || getTodayISO();
+      const note = document.getElementById('dep-note').value.trim();
+
+      if (isNaN(amt) || amt <= 0) return showToast('Enter a valid deposit amount.', 'error');
+
+      const cleanGoal = {
+        id: g.id,
+        goalName: g.goalName,
+        targetAmount: g.targetAmount,
+        deposits: [...(g.deposits || []), { id: generateId(), amount: amt, date, note }],
+        createdAt: g.createdAt
+      };
+
+      try {
+        await dbEngine.put('savings', cleanGoal);
+        state.savings = state.savings.map((x) => (x.id === cleanGoal.id ? cleanGoal : x));
+        await recordAutoSnapshot(`Deposit (${cleanGoal.goalName}): ${formatPKR(amt)}`);
+        closeDepositModal();
+        renderActiveTab();
+        showToast(`Added ${formatPKR(amt)} to ${cleanGoal.goalName}!`);
+      } catch (err) {
+        showToast('Failed to save deposit.', 'error');
+      }
+    }
+
+    function confirmDeleteDeposit(goalId, depId) {
+      const g = state.savings.find((x) => x.id === goalId);
+      if (!g) return;
+      openConfirmModal(
+        'Remove Savings Deposit?',
+        `Remove this deposit entry from "${g.goalName}"?`,
+        'Remove',
+        async () => {
+          try {
+            const cleanGoal = {
+              id: g.id,
+              goalName: g.goalName,
+              targetAmount: g.targetAmount,
+              deposits: (g.deposits || []).filter((d) => d.id !== depId),
+              createdAt: g.createdAt
+            };
+            await dbEngine.put('savings', cleanGoal);
+            state.savings = state.savings.map((x) => (x.id === cleanGoal.id ? cleanGoal : x));
+            await recordAutoSnapshot(`Removed Deposit: ${g.goalName}`);
+            closeConfirmModal();
+            renderActiveTab();
+            showToast('Deposit removed.');
+          } catch (err) {
+            showToast('Failed to remove deposit.', 'error');
+          }
+        }
+      );
+    }
+
+    // ====================================================================
+    // 13. VIEW 5: MONTHLY REPORTS & ANALYTICS
+    // ====================================================================
+    function renderReportsHTML() {
+      const yrStr = String(state.reportYear);
+      const monthPrefix = `${yrStr}-${String(state.reportMonth + 1).padStart(2, '0')}`;
+
+      const yearExp = state.expenses.filter((e) => e.date && e.date.startsWith(yrStr));
+      const monthExp = state.expenses.filter((e) => e.date && e.date.startsWith(monthPrefix));
+
+      const yearTotal = yearExp.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const monthTotal = monthExp.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const daysInMonth = new Date(state.reportYear, state.reportMonth + 1, 0).getDate();
+      const avgDaily = monthTotal / daysInMonth;
+
+      const catMap = {};
+      monthExp.forEach((e) => {
+        catMap[e.category] = (catMap[e.category] || 0) + (Number(e.amount) || 0);
+      });
+      const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const topCat = sortedCats.length > 0 ? { name: sortedCats[0][0], amount: sortedCats[0][1] } : null;
+
+      const monthlyComparison = SHORT_MONTHS.map((label, idx) => {
+        const p = `${yrStr}-${String(idx + 1).padStart(2, '0')}`;
+        const val = yearExp.filter((e) => e.date && e.date.startsWith(p)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        return { label, value: val };
+      });
+
+      const allDeposits = state.savings.flatMap((g) => g.deposits || []);
+      const savingsGrowth = SHORT_MONTHS.map((label, idx) => {
+        const endPrefix = `${yrStr}-${String(idx + 1).padStart(2, '0')}-31`;
+        const cumulative = allDeposits.filter((d) => d.date && d.date <= endPrefix).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+        return { label, value: cumulative };
+      });
+
+      return `
+        <div class="space-y-6 animate-fadeIn">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Monthly Reports &amp; Analytics</h1>
+              <p class="text-sm text-slate-400 mt-0.5">Historical monthly breakdowns, category peaks, and savings growth.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="state.reportMonth=Number(this.value); renderActiveTab();" class="app-input px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold outline-none">
+                ${MONTH_NAMES.map((m, i) => `<option value="${i}" ${state.reportMonth === i ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+              <select onchange="state.reportYear=Number(this.value); renderActiveTab();" class="app-input px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold outline-none">
+                ${[2023, 2024, 2025, 2026, 2027].map((y) => `<option value="${y}" ${state.reportYear === y ? 'selected' : ''}>${y}</option>`).join('')}
+              </select>
+              <button onclick="exportReportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow">Download Report</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">${MONTH_NAMES[state.reportMonth]} ${state.reportYear}</span><div class="text-2xl font-extrabold text-emerald-500 mt-1">${formatPKR(monthTotal)}</div></div>
+            <div class="p-5 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Year Total (${state.reportYear})</span><div class="text-2xl font-extrabold text-indigo-400 mt-1">${formatPKR(yearTotal)}</div></div>
+            <div class="p-5 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Avg. Daily Spending</span><div class="text-2xl font-extrabold text-teal-400 mt-1">${formatPKR(avgDaily)}</div></div>
+            <div class="p-5 rounded-2xl border ${cardClass()}"><span class="text-xs text-slate-400 font-semibold">Highest Category</span><div class="text-lg font-extrabold text-amber-500 mt-1 truncate">${topCat ? escapeHTML(topCat.name) : 'N/A'}</div>${topCat ? `<span class="text-xs text-slate-400">${formatPKR(topCat.amount)}</span>` : ''}</div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-6 rounded-2xl border ${cardClass()}">
+              <h3 class="text-base font-bold">Monthly Comparison (${state.reportYear})</h3>
+              <p class="text-xs text-slate-400 mb-2">Expenses across each month in PKR</p>
+              ${renderBarChartHTML(monthlyComparison, '#10b981')}
+            </div>
+            <div class="p-6 rounded-2xl border ${cardClass()}">
+              <h3 class="text-base font-bold">Savings Growth (${state.reportYear})</h3>
+              <p class="text-xs text-slate-400 mb-2">Cumulative savings deposits by month</p>
+              ${renderBarChartHTML(savingsGrowth, '#a855f7')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportReportCSV() {
+      const yrStr = String(state.reportYear);
+      const monthPrefix = `${yrStr}-${String(state.reportMonth + 1).padStart(2, '0')}`;
+      const rows = state.expenses.filter((e) => e.date && e.date.startsWith(monthPrefix));
+      downloadCSVFile(rows, `Mudasir_DSM_Report_${MONTH_NAMES[state.reportMonth]}_${state.reportYear}`);
+    }
+
+    // ====================================================================
+    // 14. VIEW 6: DATA VAULT, BACKUPS & SETTINGS
+    // ====================================================================
+    function renderSettingsHTML() {
+      const snapsHTML = state.autoBackups.length === 0
+        ? `<p class="text-xs text-slate-400 italic py-3">No automatic snapshots yet. Snapshots are saved automatically whenever records change.</p>`
+        : `<div class="space-y-2 max-h-60 overflow-y-auto pr-1">${state.autoBackups.map((snap) => `
+            <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${state.darkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}">
+              <div>
+                <p class="text-xs font-bold">${escapeHTML(snap.reason)}</p>
+                <p class="text-[11px] text-slate-400">${formatDateTimeDDMMYYYY(snap.timestamp)} • ${snap.counts.expenses} Exp, ${snap.counts.loans} Khata, ${snap.counts.savings} Sav</p>
+              </div>
+              <button onclick="restoreAutoSnapshot('${snap.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 text-xs font-bold self-start sm:self-auto">Restore</button>
+            </div>
+          `).join('')}</div>`;
+
+      return `
+        <div class="space-y-6 animate-fadeIn">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Data Vault &amp; Settings</h1>
+              <p class="text-sm text-slate-400 mt-0.5">IndexedDB persistence status, rolling snapshots, JSON/CSV backups, budget &amp; categories.</p>
+            </div>
+            <button onclick="verifyPersistenceNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/25 self-start sm:self-auto">Verify Persistence Now</button>
+          </div>
+
+          <!-- Persistence Health Card -->
+          <div class="p-6 rounded-2xl border space-y-4 ${cardClass()}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/20 pb-3">
+              <div>
+                <h2 class="text-base font-extrabold">${DB_NAME} (v${DB_VERSION}) <span class="ml-2 px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">${state.dbStatus.connected ? 'Connected' : 'Offline'}</span></h2>
+                <p class="text-xs text-slate-400 mt-0.5">Durable Storage: <strong class="text-emerald-400">${state.dbStatus.persistentStorage ? 'Granted' : 'Standard IndexedDB + LocalStorage Mirror'}</strong></p>
+              </div>
+              <div class="text-xs text-slate-400 sm:text-right">
+                <div>Verified: <strong>${formatDateTimeDDMMYYYY(state.dbStatus.lastVerifiedAt)}</strong></div>
+                <div>Last Write: <strong>${formatDateTimeDDMMYYYY(state.dbStatus.lastWriteAt)}</strong></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="p-3 rounded-xl bg-slate-500/5 border border-slate-500/15"><span class="text-[11px] text-slate-400 block">Expenses</span><span class="text-xl font-black text-emerald-500">${state.expenses.length}</span></div>
+              <div class="p-3 rounded-xl bg-slate-500/5 border border-slate-500/15"><span class="text-[11px] text-slate-400 block">Khata Loans</span><span class="text-xl font-black text-indigo-400">${state.loans.length}</span></div>
+              <div class="p-3 rounded-xl bg-slate-500/5 border border-slate-500/15"><span class="text-[11px] text-slate-400 block">Savings Goals</span><span class="text-xl font-black text-purple-400">${state.savings.length}</span></div>
+              <div class="p-3 rounded-xl bg-slate-500/5 border border-slate-500/15"><span class="text-[11px] text-slate-400 block">Auto Snapshots</span><span class="text-xl font-black text-amber-500">${state.autoBackups.length}/10</span></div>
+            </div>
+
+            <p class="text-xs text-slate-400 bg-emerald-500/5 border border-emerald-500/20 rounded-xl p-3">
+              Every transaction is committed to IndexedDB before updating the UI. Your records persist across browser refreshes, closing the browser, and restarting your device. Clearing browser site data can wipe local browser storage, so keep periodic JSON backups.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Backup & Export -->
+            <div class="p-6 rounded-2xl border space-y-4 ${cardClass()}">
+              <h2 class="text-lg font-bold">JSON Backup &amp; CSV Export</h2>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="exportFullJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Export Full Backup (JSON)</button>
+                <button onclick="document.getElementById('json-file-input').click()" class="px-4 py-2.5 rounded-xl border text-xs font-bold ${state.darkMode ? 'bg-slate-800 border-slate-700 hover:bg-slate-700' : 'bg-slate-100 border-slate-300 hover:bg-slate-200'}">Import / Restore JSON</button>
+                <input id="json-file-input" type="file" accept=".json" onchange="handleJSONFileSelected(event)" class="hidden" />
+              </div>
+              <div class="pt-2 border-t border-slate-700/20 flex flex-wrap gap-2">
+                <button onclick="exportExpensesCSV()" class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold">Expenses CSV</button>
+                <button onclick="exportKhataCSV()" class="px-3 py-2 rounded-xl bg-indigo-500/15 text-indigo-400 text-xs font-bold">Khata CSV</button>
+                <button onclick="exportSavingsCSV()" class="px-3 py-2 rounded-xl bg-purple-500/15 text-purple-400 text-xs font-bold">Savings CSV</button>
+              </div>
+            </div>
+
+            <!-- Monthly Budget -->
+            <div class="p-6 rounded-2xl border space-y-4 ${cardClass()}">
+              <h2 class="text-lg font-bold">Monthly Budget Limit (PKR)</h2>
+              <form onsubmit="saveBudgetLimit(event)" class="flex gap-3">
+                <input id="settings-budget-input" type="number" min="0" step="100" value="${state.monthlyBudget}" class="app-input flex-1 px-4 py-2.5 rounded-xl border text-sm font-bold outline-none" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">Save Limit</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Automatic Snapshots -->
+          <div class="p-6 rounded-2xl border space-y-3 ${cardClass()}">
+            <h2 class="text-lg font-bold">Automatic Rolling Snapshots</h2>
+            <p class="text-xs text-slate-400">Up to 10 automatic point-in-time snapshots saved inside IndexedDB.</p>
+            ${snapsHTML}
+          </div>
+
+          <!-- Custom Categories -->
+          <div class="p-6 rounded-2xl border space-y-4 ${cardClass()}">
+            <h2 class="text-lg font-bold">Expense Categories</h2>
+            <form onsubmit="addCustomCategory(event)" class="flex flex-col sm:flex-row gap-3">
+              <input id="new-cat-name" type="text" placeholder="New category (e.g. Gym, Rent)" class="app-input flex-1 px-4 py-2.5 rounded-xl border text-sm outline-none" />
+              <div class="flex items-center gap-2">
+                <input id="new-cat-color" type="color" value="#10b981" class="w-11 h-11 rounded-xl cursor-pointer border-0 bg-transparent" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">Add Category</button>
+              </div>
+            </form>
+            <div class="flex flex-wrap gap-2">
+              ${state.customCategories.map((c, idx) => `
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold ${state.darkMode ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'}">
+                  <span class="w-3 h-3 rounded-full" style="background:${c.color}"></span>
+                  <span>${escapeHTML(c.name)}</span>
+                  <button onclick="removeCustomCategory(${idx})" class="text-slate-400 hover:text-rose-500 ml-1">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Clear All -->
+          <div class="p-6 rounded-2xl border border-rose-500/30 bg-rose-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base font-bold text-rose-500">Danger Zone: Erase All Records</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Permanently delete all expenses, Khata loans, and savings from IndexedDB.</p>
+            </div>
+            <button onclick="confirmEraseAllData()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold self-start sm:self-auto">Erase All Records</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function verifyPersistenceNow() {
+      try {
+        await dbEngine.connect();
+        const isPersisted = await dbEngine.requestDurableStorage();
+        const [exp, loans, sav, snaps] = await Promise.all([
+          dbEngine.getAll('expenses'),
+          dbEngine.getAll('loans'),
+          dbEngine.getAll('savings'),
+          dbEngine.getAll('auto_backups')
+        ]);
+        state.expenses = exp;
+        state.loans = loans;
+        state.savings = sav;
+        state.autoBackups = snaps.sort((a, b) => b.timestamp - a.timestamp);
+        state.dbStatus.connected = true;
+        state.dbStatus.persistentStorage = isPersisted;
+        state.dbStatus.lastVerifiedAt = Date.now();
+        updateSidebarMeta();
+        renderActiveTab();
+        showToast(`Verified on Disk: ${exp.length} Expenses, ${loans.length} Khata, ${sav.length} Savings.`);
+      } catch (err) {
+        showToast('Verification failed.', 'error');
+      }
+    }
+
+    async function saveBudgetLimit(event) {
+      event.preventDefault();
+      const val = parseFloat(document.getElementById('settings-budget-input').value);
+      if (isNaN(val) || val < 0) return showToast('Enter a valid budget limit.', 'error');
+      try {
+        await dbEngine.put('settings', { key: 'monthlyBudget', value: val });
+        state.monthlyBudget = val;
+        await recordAutoSnapshot(`Updated Budget: ${formatPKR(val)}`);
+        renderActiveTab();
+        showToast(`Monthly budget saved: ${formatPKR(val)}`);
+      } catch (err) {
+        showToast('Failed to save budget.', 'error');
+      }
+    }
+
+    async function addCustomCategory(event) {
+      event.preventDefault();
+      const name = document.getElementById('new-cat-name').value.trim();
+      const color = document.getElementById('new-cat-color').value;
+      if (!name) return showToast('Enter category name.', 'error');
+      if (state.customCategories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+        return showToast('Category already exists.', 'error');
+      }
+      const next = [...state.customCategories, { name, color }];
+      try {
+        await dbEngine.put('settings', { key: 'customCategories', value: next });
+        state.customCategories = next;
+        renderActiveTab();
+        showToast(`Category "${name}" added!`);
+      } catch (err) {
+        showToast('Failed to save category.', 'error');
+      }
+    }
+
+    async function removeCustomCategory(idx) {
+      if (state.customCategories.length <= 1) return showToast('Keep at least one category.', 'error');
+      const next = state.customCategories.filter((_, i) => i !== idx);
+      try {
+        await dbEngine.put('settings', { key: 'customCategories', value: next });
+        state.customCategories = next;
+        renderActiveTab();
+        showToast('Category removed.');
+      } catch (err) {
+        showToast('Failed to remove category.', 'error');
+      }
+    }
+
+    function exportFullJSON() {
+      const payload = {
+        appName: 'Mudasir DSM Personal Finance',
+        database: DB_NAME,
+        version: DB_VERSION,
+        exportedAt: new Date().toISOString(),
+        data: {
+          expenses: state.expenses,
+          loans: state.loans,
+          savings: state.savings,
+          settings: {
+            monthlyBudget: state.monthlyBudget,
+            customCategories: state.customCategories,
+            theme: state.darkMode ? 'dark' : 'light'
+          }
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Mudasir_DSM_Backup_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded!');
+    }
+
+    function downloadCSVFile(records, prefix) {
+      const headers = ['Title', 'Amount (PKR)', 'Date (DD/MM/YYYY)', 'Category', 'Notes'];
+      const lines = [
+        headers.join(','),
+        ...records.map((e) => [
+          `"${String(e.title || '').replace(/"/g, '""')}"`,
+          e.amount,
+          formatDateDDMMYYYY(e.date),
+          `"${String(e.category || '').replace(/"/g, '""')}"`,
+          `"${String(e.notes || '').replace(/"/g, '""')}"`
+        ].join(','))
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${prefix}_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV file downloaded!');
+    }
+
+    function exportExpensesCSV() {
+      downloadCSVFile(getFilteredExpenses(), 'Mudasir_DSM_Expenses');
+    }
+
+    function exportKhataCSV() {
+      const m = computeMetrics();
+      const headers = ['Type', 'Person Name', 'Amount (PKR)', 'Returned/Repaid (PKR)', 'Remaining (PKR)', 'Status', 'Date (DD/MM/YYYY)', 'Purpose'];
+      const lines = [
+        headers.join(','),
+        ...m.enrichedLoans.map((l) => [
+          l.type === 'given' ? 'Money Given' : 'Money Borrowed',
+          `"${String(l.personName || '').replace(/"/g, '""')}"`,
+          l.totalAmount,
+          l.returnedAmount,
+          l.remainingBalance,
+          l.status,
+          formatDateDDMMYYYY(l.date),
+          `"${String(l.purpose || '').replace(/"/g, '""')}"`
+        ].join(','))
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Mudasir_DSM_Khata_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Khata CSV downloaded!');
+    }
+
+    function exportSavingsCSV() {
+      const m = computeMetrics();
+      const headers = ['Goal Name', 'Target (PKR)', 'Saved (PKR)', 'Remaining (PKR)', 'Progress (%)'];
+      const lines = [
+        headers.join(','),
+        ...m.enrichedSavings.map((g) => [
+          `"${String(g.goalName || '').replace(/"/g, '""')}"`,
+          g.target,
+          g.saved,
+          g.remaining,
+          `${g.progressPct.toFixed(1)}%`
+        ].join(','))
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Mudasir_DSM_Savings_${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Savings CSV downloaded!');
+    }
+
+    function handleJSONFileSelected(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const payload = parsed.data || parsed;
+          if (!Array.isArray(payload.expenses) && !Array.isArray(payload.loans) && !Array.isArray(payload.savings)) {
+            throw new Error('Invalid format');
+          }
+          state.pendingImport = payload;
+          document.getElementById('import-file-label').innerHTML = `File: <strong>${escapeHTML(file.name)}</strong>`;
+          document.getElementById('import-counts-box').innerHTML = `
+            <div><span class="text-slate-400 block">Expenses</span><strong class="text-base text-emerald-500">${payload.expenses?.length || 0}</strong></div>
+            <div><span class="text-slate-400 block">Khata</span><strong class="text-base text-indigo-400">${payload.loans?.length || 0}</strong></div>
+            <div><span class="text-slate-400 block">Savings</span><strong class="text-base text-purple-400">${payload.savings?.length || 0}</strong></div>
+          `;
+          document.getElementById('import-modal').classList.remove('hidden');
+          applyThemeClasses();
+        } catch (_) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function closeImportModal() {
+      state.pendingImport = null;
+      document.getElementById('import-modal').classList.add('hidden');
+    }
+
+    async function executeJSONRestore(mode) {
+      const payload = state.pendingImport;
+      if (!payload) return;
+      const replaceExisting = mode === 'replace';
+
+      try {
+        await dbEngine.bulkPut('expenses', Array.isArray(payload.expenses) ? payload.expenses : [], replaceExisting);
+        await dbEngine.bulkPut('loans', Array.isArray(payload.loans) ? payload.loans : [], replaceExisting);
+        await dbEngine.bulkPut('savings', Array.isArray(payload.savings) ? payload.savings : [], replaceExisting);
+
+        if (payload.settings?.monthlyBudget !== undefined) {
+          await dbEngine.put('settings', { key: 'monthlyBudget', value: Number(payload.settings.monthlyBudget) });
+          state.monthlyBudget = Number(payload.settings.monthlyBudget);
+        }
+        if (Array.isArray(payload.settings?.customCategories)) {
+          await dbEngine.put('settings', { key: 'customCategories', value: payload.settings.customCategories });
+          state.customCategories = payload.settings.customCategories;
+        }
+
+        state.expenses = await dbEngine.getAll('expenses');
+        state.loans = await dbEngine.getAll('loans');
+        state.savings = await dbEngine.getAll('savings');
+
+        await recordAutoSnapshot(`JSON Restore (${mode})`);
+        closeImportModal();
+        updateSidebarMeta();
+        renderActiveTab();
+        showToast(`Backup restored (${mode}) to IndexedDB!`);
+      } catch (err) {
+        showToast('Failed to restore JSON backup.', 'error');
+      }
+    }
+
+    function restoreAutoSnapshot(snapId) {
+      const snap = state.autoBackups.find((s) => s.id === snapId);
+      if (!snap) return;
+      openConfirmModal(
+        'Restore Snapshot?',
+        `Restore snapshot from ${formatDateTimeDDMMYYYY(snap.timestamp)} (${snap.reason})?`,
+        'Restore',
+        async () => {
+          try {
+            await dbEngine.bulkPut('expenses', snap.data.expenses || [], true);
+            await dbEngine.bulkPut('loans', snap.data.loans || [], true);
+            await dbEngine.bulkPut('savings', snap.data.savings || [], true);
+            state.expenses = snap.data.expenses || [];
+            state.loans = snap.data.loans || [];
+            state.savings = snap.data.savings || [];
+            await recordAutoSnapshot(`Restored Snapshot: ${snap.reason}`);
+            closeConfirmModal();
+            updateSidebarMeta();
+            renderActiveTab();
+            showToast('Snapshot restored!');
+          } catch (err) {
+            showToast('Restore failed.', 'error');
+          }
+        }
+      );
+    }
+
+    function confirmEraseAllData() {
+      openConfirmModal(
+        'Permanently Erase All Records?',
+        'This will permanently wipe all expenses, Khata loans, and savings goals from IndexedDB. Export a JSON backup first if needed.',
+        'Erase Everything',
+        async () => {
+          try {
+            await Promise.all([
+              dbEngine.clearStore('expenses'),
+              dbEngine.clearStore('loans'),
+              dbEngine.clearStore('savings')
+            ]);
+            localStorage.removeItem(EMERGENCY_MIRROR_KEY);
+            state.expenses = [];
+            state.loans = [];
+            state.savings = [];
+            closeConfirmModal();
+            updateSidebarMeta();
+            renderActiveTab();
+            showToast('All records erased from IndexedDB.');
+          } catch (err) {
+            showToast('Failed to clear data.', 'error');
+          }
+        }
+      );
+    }
+
+    async function loadSampleData() {
+      const todayISO = getTodayISO();
+      const sampleExp = [
+        { id: generateId(), title: 'Lunch & Chai', amount: 650, date: todayISO, category: 'Food & Dining', notes: 'Sample entry', createdAt: Date.now() },
+        { id: generateId(), title: 'Bike Petrol', amount: 1500, date: todayISO, category: 'Transport & Fuel', notes: 'Sample entry', createdAt: Date.now() - 1000 }
+      ];
+      const sampleLoans = [
+        { id: generateId(), type: 'given', personName: 'Bilal Ahmed', amount: 10000, date: todayISO, purpose: 'Sample loan', repayments: [], createdAt: Date.now() }
+      ];
+      const sampleSav = [
+        { id: generateId(), goalName: 'Buy a Laptop', targetAmount: 100000, deposits: [{ id: generateId(), amount: 20000, date: todayISO, note: 'Initial saving' }], createdAt: Date.now() }
+      ];
+
+      try {
+        await dbEngine.bulkPut('expenses', sampleExp, false);
+        await dbEngine.bulkPut('loans', sampleLoans, false);
+        await dbEngine.bulkPut('savings', sampleSav, false);
+        state.expenses = [...sampleExp, ...state.expenses];
+        state.loans = [...sampleLoans, ...state.loans];
+        state.savings = [...sampleSav, ...state.savings];
+        await recordAutoSnapshot('Loaded Sample Data');
+        updateSidebarMeta();
+        renderActiveTab();
+        showToast('Sample data saved to IndexedDB!');
+      } catch (err) {
+        showToast('Failed to load sample data.', 'error');
+      }
+    }
+
+    // ====================================================================
+    // 15. INITIALIZATION ON WINDOW LOAD
+    // ====================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await dbEngine.connect();
+        const isPersisted = await dbEngine.requestDurableStorage();
+        const [expenses, loans, savings, settings, backups] = await Promise.all([
+          dbEngine.getAll('expenses'),
+          dbEngine.getAll('loans'),
+          dbEngine.getAll('savings'),
+          dbEngine.getAll('settings'),
+          dbEngine.getAll('auto_backups')
+        ]);
+
+        const map = {};
+        settings.forEach((s) => { map[s.key] = s.value; });
+
+        if (map.theme !== undefined) state.darkMode = map.theme === 'dark';
+        if (map.monthlyBudget !== undefined) state.monthlyBudget = Number(map.monthlyBudget);
+        if (Array.isArray(map.customCategories)) state.customCategories = map.customCategories;
+
+        state.expenses = expenses;
+        state.loans = loans;
+        state.savings = savings;
+        state.autoBackups = backups.sort((a, b) => b.timestamp - a.timestamp);
+        state.dbStatus = {
+          connected: true,
+          persistentStorage: isPersisted,
+          lastVerifiedAt: Date.now(),
+          lastWriteAt: state.autoBackups[0]?.timestamp || null
+        };
+      } catch (err) {
+        console.error('Startup IndexedDB error:', err);
+        showToast('IndexedDB initialization warning.', 'error');
+      } finally {
+        document.getElementById('loading-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        applyThemeClasses();
+        updateSidebarMeta();
+        renderNavigation();
+        renderActiveTab();
+      }
+    });
+  </script>
+</body>
+</html>
